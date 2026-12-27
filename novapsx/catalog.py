@@ -437,7 +437,10 @@ def parse_performance_log(path: Path) -> dict[str, Any]:
         "audio_error_count": None,
     }
     try:
-        text = path.read_text(encoding="utf-8", errors="replace")[-2_000_000:]
+        with path.open("rb") as stream:
+            stream.seek(0, 2)
+            stream.seek(max(0, stream.tell() - 2_000_000))
+            text = stream.read(2_000_000).decode("utf-8", errors="replace")
     except OSError:
         return result
     patterns = {

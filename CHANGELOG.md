@@ -1,5 +1,13 @@
 # Changes
 
+## 0.21.24
+
+- Linux pidfd-based emulator wait reduces idle monitoring wakeups during games; portable fallback retained.
+- Constant-space, interval-weighted CPU averages and robust /proc process-name parsing.
+- Diagnostic log reads bounded to the last 2 MB; preparation, performance setup and menu restore durations recorded.
+- Removed misleading fixed FPS warning for PAL/50 Hz and games with lower native frame rates.
+- No changes to emulator settings, BIOS, memory cards, save handling, OS or controller mapping.
+
 ## 0.21.23
 
 - Manual GitHub stable-release update screen in Nova Hub, DE/EN.

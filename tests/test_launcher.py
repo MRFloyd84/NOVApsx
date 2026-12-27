@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import subprocess
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +10,9 @@ from bios_fixture import with_synthetic_bios, PAYLOAD
 
 from novapsx.launcher import (
     EmulatorSpec,
+    _open_emulator_pidfd,
+    _wait_for_emulator,
+    _read_process_sample,
     LaunchError,
     build_command,
     build_launch_command,
@@ -677,6 +682,32 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(telemetry["emulator_exit_code"], 0)
         self.assertGreaterEqual(telemetry["runtime_seconds"], 0)
 
+    def test_pidfd_wait_uses_real_child_and_times_out_without_reaping(self):
+        with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.3)"]) as child:
+            fd = _open_emulator_pidfd(child.pid)
+            if fd is None:
+                self.skipTest("pidfd unavailable")
+            try:
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    _wait_for_emulator(child, 0.01, fd)
+                self.assertIsNone(child.returncode)
+                self.assertEqual(_wait_for_emulator(child, 3.0, fd), 0)
+            finally:
+                os.close(fd)
+
+    def test_wait_fallback_uses_timed_wait(self):
+        child = Mock()
+        child.wait.return_value = 7
+        self.assertEqual(_wait_for_emulator(child, 2.0, None), 7)
+        child.wait.assert_called_once_with(timeout=2.0)
+
+    def test_process_stat_handles_spaces_and_parentheses(self):
+        fields = ["S"] + ["0"] * 10 + ["250", "50"]
+        with patch("novapsx.launcher.Path.read_text", return_value="42 (name with ) spaces) " + " ".join(fields)), patch(
+            "novapsx.launcher.os.sysconf", return_value=100
+        ):
+            self.assertEqual(_read_process_sample(42)["cpu_seconds"], 3.0)
+
     def test_hardware_trace_is_buffered_and_written_after_exit(self):
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -691,6 +722,8 @@ class LauncherTests(unittest.TestCase):
             emulator = EmulatorSpec("custom", None, None, ("/bin/true", "{game}"))
             telemetry = {}
             with patch("novapsx.launcher.subprocess.Popen", return_value=process), patch(
+                "novapsx.launcher._open_emulator_pidfd", return_value=None
+            ), patch(
                 "novapsx.launcher._read_process_sample",
                 return_value={
                     "cpu_seconds": 1.0,

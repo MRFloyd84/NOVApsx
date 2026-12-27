@@ -11,6 +11,14 @@ class CatalogTests(unittest.TestCase):
     def game(self, root: str) -> Game:
         return Game("Tekken 2", Path(root) / "Tekken 2 (Europe).chd", ".chd", "PS1")
 
+    def test_performance_log_ignores_old_prefix(self):
+        with tempfile.TemporaryDirectory() as raw:
+            path = Path(raw) / "game.log"
+            path.write_bytes(b"fps: 999\n" + b"x" * 2_000_000 + b"\nframe time: 20 ms\n")
+            result = parse_performance_log(path)
+        self.assertIsNone(result["fps"])
+        self.assertEqual(result["frame_ms"], 20.0)
+
     def test_sessions_survive_reload_and_unlock_achievement(self):
         with tempfile.TemporaryDirectory() as raw:
             path = Path(raw) / "catalog.json"

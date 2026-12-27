@@ -9,6 +9,7 @@ import os
 import platform
 import shutil
 import signal
+import select
 import subprocess
 import time
 import logging
@@ -1088,9 +1089,10 @@ def _read_process_sample(pid: int) -> dict[str, float | None]:
         "temperature_c": None,
     }
     try:
-        fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").split()
+        # The process name in /proc/PID/stat can contain spaces and parentheses.
+        fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()
         ticks = os.sysconf("SC_CLK_TCK")
-        sample["cpu_seconds"] = (int(fields[13]) + int(fields[14])) / float(ticks)
+        sample["cpu_seconds"] = (int(fields[11]) + int(fields[12])) / float(ticks)
     except (OSError, ValueError, IndexError):
         pass
     try:
@@ -1201,6 +1203,24 @@ def _terminate_process_group(process: subprocess.Popen[Any]) -> bool:
     return wait_until(time.monotonic() + 1.0)
 
 
+def _open_emulator_pidfd(pid: int) -> int | None:
+    """Linux: wait for child exit without repeatedly polling waitpid()."""
+    try:
+        return os.pidfd_open(pid)
+    except (AttributeError, OSError):
+        return None
+
+
+def _wait_for_emulator(process: subprocess.Popen[Any], interval: float, pidfd: int | None) -> int:
+    if pidfd is None:
+        return process.wait(timeout=interval)
+    poller = select.poll()
+    poller.register(pidfd, select.POLLIN)
+    if not poller.poll(math.ceil(interval * 1000)):
+        raise subprocess.TimeoutExpired(process.args, interval)
+    return process.wait()
+
+
 def _launch_game_locked(
     emulator: EmulatorSpec,
     settings: Mapping[str, object],
@@ -1209,6 +1229,8 @@ def _launch_game_locked(
     telemetry: dict[str, object] | None = None,
     telemetry_path: Path | None = None,
 ) -> int:
+    preparation_started = time.monotonic()
+    pidfd = None
     try:
         validate_ps1_media(game_path)
     except PS1MediaError as exc:
@@ -1257,10 +1279,14 @@ def _launch_game_locked(
     try:
         process = subprocess.Popen(command, start_new_session=True)
         session_started = time.monotonic()
+        if telemetry is not None:
+            telemetry["emulator_prepare_seconds"] = round(session_started - preparation_started, 3)
         peak_rss = 0.0
         peak_system_memory: float | None = None
         peak_temperature: float | None = None
-        cpu_values: list[float] = []
+        cpu_total = 0.0
+        cpu_elapsed = 0.0
+        peak_cpu: float | None = None
         sample_count = 0
         previous_cpu: float | None = None
         previous_time: float | None = None
@@ -1272,9 +1298,12 @@ def _launch_game_locked(
         )
         trace_enabled = bool(settings.get("telemetry_trace", False))
         if monitoring:
+            pidfd = _open_emulator_pidfd(process.pid)
+            if telemetry is not None:
+                telemetry["monitor_wait"] = "pidfd" if pidfd is not None else "wait-timeout"
             while True:
                 try:
-                    code = process.wait(timeout=interval)
+                    code = _wait_for_emulator(process, interval, pidfd)
                     break
                 except subprocess.TimeoutExpired:
                     now = time.monotonic()
@@ -1305,7 +1334,9 @@ def _launch_game_locked(
                                 0.0,
                                 (float(cpu_seconds) - previous_cpu) / elapsed * 100.0,
                             )
-                            cpu_values.append(cpu_percent)
+                            cpu_total += max(0.0, float(cpu_seconds) - previous_cpu)
+                            cpu_elapsed += elapsed
+                            peak_cpu = cpu_percent if peak_cpu is None else max(peak_cpu, cpu_percent)
                     if cpu_seconds is not None:
                         previous_cpu = float(cpu_seconds)
                         previous_time = now
@@ -1348,9 +1379,9 @@ def _launch_game_locked(
             telemetry["peak_temperature_c"] = peak_temperature
             telemetry["sample_count"] = sample_count
             telemetry["average_cpu_percent"] = (
-                round(sum(cpu_values) / len(cpu_values), 1) if cpu_values else None
+                round(cpu_total / cpu_elapsed * 100.0, 1) if cpu_elapsed else None
             )
-            telemetry["peak_cpu_percent"] = round(max(cpu_values), 1) if cpu_values else None
+            telemetry["peak_cpu_percent"] = round(peak_cpu, 1) if peak_cpu is not None else None
             if trace_written:
                 telemetry["trace_path"] = str(telemetry_path)
         return code
@@ -1364,6 +1395,8 @@ def _launch_game_locked(
         raise
 
     finally:
+        if pidfd is not None:
+            os.close(pidfd)
         if "process" in locals():
             was_failing = sys.exc_info()[0] is not None
             try:

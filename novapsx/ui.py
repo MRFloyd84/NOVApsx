@@ -2198,7 +2198,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
             intro_started = time.monotonic()
             telemetry.update(play_game_intro(self.config.get("game_intro", {}), game_settings, self.pg, intro_identity))
             telemetry["game_intro_seconds"] = round(time.monotonic() - intro_started, 3)
+            performance_started = time.monotonic()
             performance_manager.start(telemetry)
+            telemetry["performance_setup_seconds"] = round(time.monotonic() - performance_started, 3)
             if game_settings.get("output_width") and game_settings.get("output_height"):
                 telemetry["output_mode"] = (
                     f"{int(game_settings['output_width'])}x{int(game_settings['output_height'])}@"
@@ -2221,6 +2223,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
             logging.getLogger(__name__).exception("Fehler in der PS1-Sitzung")
             self.error = f"PS1-Sitzung wurde beendet: {exc}"
         finally:
+            return_started = time.monotonic()
             try:
                 performance_manager.stop(telemetry)
             except Exception:
@@ -2241,6 +2244,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
             self.state = return_state
             self.background_work.resume()
             telemetry["returned_to_menu"] = returned_to_menu
+            telemetry["menu_restore_seconds"] = round(time.monotonic() - return_started, 3)
             try:
                 telemetry["temperature_after_c"] = read_system_health().temperature_c
             except Exception:
@@ -2936,9 +2940,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
                 GREEN,
             )
             self.screen.blit(live_text, (panel.left + 22, panel.bottom - 21))
-        if (fps is not None and float(fps) < 55) or (
-            peak_temperature is not None and float(peak_temperature) >= 80
-        ):
+        if peak_temperature is not None and float(peak_temperature) >= 80:
             hint = self.font_small.render(
                 self._t("PERFORMANCE-HINWEIS: native Auflösung / kein Shader / Safe Mode prüfen"), True, RED
             )
