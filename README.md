@@ -2,11 +2,11 @@
 
 NovaPSX is a dedicated PlayStation 1 console shell, primarily for Raspberry Pi 5 with 4 GB RAM and a controller-operated television interface.
 
-**Version 0.21.22 — public source preview, not a certified 1.0 release candidate.** No other console systems are supported or planned.
+**Version 0.22.2 — public source preview, not a certified 1.0 release candidate.** No other console systems are supported or planned.
 
 ## Public distribution
 
-This package contains source code, configuration, scripts, documentation and tests. It contains **no BIOS firmware, games, private music or intro videos**. Supply your own legally obtained game images and BIOS dumps. Tests use generated synthetic bytes, never executable firmware.
+This package contains source code, configuration, scripts, documentation and tests. It contains **no BIOS firmware, games or private media**. Original public NOVApsx branding is bundled in [branding/](branding/README.md). Supply your own legally obtained game images and BIOS dumps. Tests use generated synthetic bytes, never executable firmware.
 
 The NovaPSX code is licensed under **GPL-3.0-only**; see [LICENSE](LICENSE), [NOTICE.md](NOTICE.md) and [THIRD_PARTY.md](THIRD_PARTY.md). GPL permits commercial distribution. External emulators and libraries retain their own licenses.
 
@@ -51,18 +51,18 @@ See [Software updates](docs/SOFTWARE_UPDATES.md) for the new update menu and the
 
 Use a 64-bit Debian/Raspberry Pi OS installation. The installer requires networking, downloads packages and, if absent, an ARM64 PCSX-ReARMed nightly build. **It modifies console boot, installs system helpers and replaces the tty1 login with NovaPSX.** Do not run it on your laptop.
 
-Laptop, after downloading this ZIP:
+Laptop, after downloading the **Source code (zip)** archive from the v0.22.2 release (not the small runtime-update ZIP):
 
 ```bash
-scp ~/Downloads/NovaPSX-v0.21.23-public.zip pi@PI_IP:/home/pi/
+scp ~/Downloads/NOVApsx-0.22.2.zip pi@PI_IP:/home/pi/
 ```
 
 Pi; replace the example address/user if yours differs:
 
 ```bash
 cd /home/pi
-unzip -q NovaPSX-v0.21.23-public.zip
-cd NovaPSX-v0.21.23-public
+unzip -q NOVApsx-0.22.2.zip
+cd NOVApsx-0.22.2
 sudo bash scripts/install-debian.sh
 sudo systemctl status novapsx --no-pager -l
 ```
@@ -90,11 +90,11 @@ PCSX-ReARMed direct disc selection uses the complete M3U plus RetroArch disc-ind
 
 Memory Card 2 may be shared depending on emulator settings. Back up before restoring, renaming or transferring cards. UI backups concern whole files. A custom `novapsx-backup.timer` from an existing installation is not created by this public installer; verify it separately. Keep an additional backup on another device: a backup on the game SSD does not protect against SSD failure.
 
-Optional covers may be downloaded. The image builder requires a separate verified intro/logo pack, so console branding cannot silently disappear. The source ZIP does not contain these assets or grant redistribution rights for them; menu music is separately supplied.
+Optional covers may be downloaded. Clean installations include an original public intro, logo, game-start intro and ambient menu loop. Optional separately verified personal media take priority. The source ZIP grants no rights to personal media.
 
 ## Development and publication
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [publication steps](docs/PUBLICATION.md) and [CHANGELOG.md](CHANGELOG.md). GitHub Actions is prepared but has not been run on GitHub for this package. No repository has been published by this preparation step.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [publication steps](docs/PUBLICATION.md) and [CHANGELOG.md](CHANGELOG.md). The public repository is [MRFloyd84/NOVApsx](https://github.com/MRFloyd84/NOVApsx); GitHub Actions checks code and builds stable runtime updates.
 
 ## Quick saves (RetroArch / PCSX-ReARMed)
 

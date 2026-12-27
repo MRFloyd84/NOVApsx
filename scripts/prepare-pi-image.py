@@ -65,8 +65,12 @@ def prepare(project: Path, pi_gen: Path, media_pack: Path | None = None, game_in
     problems=checker.check(project)
     if problems:raise ValueError('Public-source check failed: '+ '; '.join(problems))
     if media_pack is None:
-        raise ValueError('Media pack required: intro and menu logo must not silently disappear')
-    media_manifest=check_media(media_pack.resolve())
+        missing = [name for name in checker.PUBLIC_BRANDING if not (project/name).is_file()]
+        if missing:
+            raise ValueError('Bundled public branding incomplete: ' + ', '.join(missing))
+        media_manifest = {}
+    else:
+        media_manifest=check_media(media_pack.resolve())
     game_intro_manifest = check_game_intro(game_intro_pack.resolve()) if game_intro_pack else {}
     # Reviewed upstream helper needs normalized loop names in Docker on CachyOS.
     fix_loop_helper(pi_gen)
@@ -90,7 +94,7 @@ def prepare(project: Path, pi_gen: Path, media_pack: Path | None = None, game_in
         # account wizard. The final stage irreversibly replaces it with '!'.
         temporary_password=secrets.token_hex(32)
         config.write_text("\n".join([
-            "IMG_NAME='NovaPSX-v0.21.23'", "RELEASE='trixie'", "ARCH='arm64'",
+            "IMG_NAME='NovaPSX-v0.22.2'", "RELEASE='trixie'", "ARCH='arm64'",
             "DEPLOY_COMPRESSION='xz'", "TARGET_HOSTNAME='novapsx'",
             "STAGE_LIST='stage0 stage1 stage2 stage-novapsx'",
             "FIRST_USER_NAME='nova-admin'", f"FIRST_USER_PASS='{temporary_password}'",
@@ -109,7 +113,7 @@ def prepare(project: Path, pi_gen: Path, media_pack: Path | None = None, game_in
 def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pi-gen',required=True,type=Path)
-    parser.add_argument('--media-pack',required=True,type=Path,help='Explicit intro/logo pack; source ZIP contains no media license grant')
+    parser.add_argument('--media-pack',type=Path,help='Optional verified private intro/logo pack; otherwise use bundled public branding')
     parser.add_argument('--game-intro-pack',type=Path,help='Optional separate verified game-start intro pack')
     args=parser.parse_args()
     try:config=prepare(Path(__file__).resolve().parent.parent,args.pi_gen,args.media_pack,args.game_intro_pack)

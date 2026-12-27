@@ -54,12 +54,15 @@ class PiImagePreparationTests(unittest.TestCase):
     def test_nested_checkout_rejected_to_prevent_recursive_source_copy(self):
         with self.assertRaisesRegex(ValueError,'non-nested'):builder.prepare(ROOT,ROOT/'pi-gen')
 
-    def test_missing_media_does_not_create_incomplete_image_stage(self):
+    def test_clean_image_includes_public_branding_without_private_pack(self):
         with tempfile.TemporaryDirectory() as raw:
             target=Path(raw);self.checkout(target)
             with patch.object(builder.subprocess,'check_output',return_value=builder.PI_GEN_COMMIT+'\n'):
-                with self.assertRaisesRegex(ValueError,'Media pack required'):builder.prepare(ROOT,target)
-            self.assertFalse((target/'stage-novapsx').exists())
+                builder.prepare(ROOT,target)
+            payload=target/'stage-novapsx/00-install/files/novapsx'
+            for name in ('intro.mp4','novapsx_logo.png','game_intro.mp4','menu_music.mp3'):
+                self.assertEqual((payload/'branding'/name).read_bytes(),(ROOT/'branding'/name).read_bytes())
+            self.assertFalse((payload/'media/intro.mp4').exists())
 
     def test_corrupted_media_pack_is_rejected(self):
         with tempfile.TemporaryDirectory() as raw:

@@ -11,15 +11,14 @@ The source ZIP does not grant media redistribution rights. Use this pack for you
 personal test image; settle the media licenses before public image distribution.
 
 ```sh
-mkdir -p ~/novapsx-image-02122
-cd ~/novapsx-image-02122
-unzip -q ~/Downloads/NovaPSX-v0.21.22-public.zip
-unzip -q ~/Downloads/NovaPSX-Design-Restore.zip
+mkdir -p ~/novapsx-image-0222
+cd ~/novapsx-image-0222
+unzip -q ~/Downloads/NOVApsx-0.22.2.zip
 git clone --branch arm64 https://github.com/RPi-Distro/pi-gen.git pi-gen
 git -C pi-gen checkout d346cd53562b3c6b4f94c9155175f814258c456d
-python3 NovaPSX-v0.21.22-public/scripts/prepare-pi-image.py --pi-gen pi-gen --media-pack NovaPSX-Design-Restore
+python3 NOVApsx-0.22.2/scripts/prepare-pi-image.py --pi-gen pi-gen
 cd pi-gen
-sudo env CONTAINER_NAME=novapsx_v02122 PRESERVE_CONTAINER=1 ./build-docker.sh -c config.novapsx
+sudo env CONTAINER_NAME=novapsx_v0222 PRESERVE_CONTAINER=1 ./build-docker.sh -c config.novapsx
 ls -lh deploy/
 ```
 
@@ -84,6 +83,7 @@ release readiness is made by software tests alone.
 ### Separate game-start video
 
 Optionally add `--game-intro-pack NovaPSX-Game-Intro` to the preparation command.
-The existing `--media-pack NovaPSX-Design-Restore` remains required for the boot
-intro and menu logo. Both media packs are checksum-verified before stage creation.
+The optional `--media-pack NovaPSX-Design-Restore` overrides the bundled boot intro and menu logo. Any supplied personal pack is checksum-verified before stage creation.
 See [game start intro](GAME_START_INTRO.md).
+
+From v0.22.2, omit --media-pack to use the verified bundled public branding. A supplied personal pack still overrides boot video and logo. The full image has not been built or boot-tested.

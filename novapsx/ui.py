@@ -20,6 +20,7 @@ from .quickstates import available_states, QuickStateError, supported as quickst
 from .artwork import fetch_libretro_cover, find_cover
 from .catalog import NovaCatalog, game_key, parse_performance_log
 from .maintenance import session_settings
+from .public_branding import public_asset
 from .maintenance_ui import MaintenanceMixin, MAINTENANCE_STATES
 from .system_setup_ui import SystemSetupMixin, SYSTEM_STATES
 from .first_run import PAGES as SETUP_PAGES, needs_setup, complete_setup
@@ -364,7 +365,12 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 return self.pg.transform.smoothscale(logo, size)
             except (OSError, self.pg.error):
                 continue
-        return None
+        try:
+            fallback = public_asset("novapsx_logo.png", media_dir.parent)
+            logo = self.pg.image.load(str(fallback)).convert_alpha()
+            return self.pg.transform.smoothscale(logo, (275, 275))
+        except (OSError, self.pg.error):
+            return None
 
     def _build_background(self) -> Any:
         """Pre-render the Nova Dark backdrop so the Pi only blits it per frame."""

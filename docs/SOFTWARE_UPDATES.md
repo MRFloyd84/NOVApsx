@@ -13,6 +13,10 @@ After the menu returns, open the Nova Hub and verify the installed version. If s
 
 For troubleshooting after a successful boot, an administrator can return to the original installation (v0.21.22): log in through SSH, stop the service, write the update state with active and pending null as the service user, and start the service. This does not revert user data. Do not do this during gameplay. Retained version directories are not automatically deleted; manage them only after a stable run.
 
+## Public branding
+
+From 0.22.2, the full Source code ZIP includes the reviewed original public branding directory. Runtime-only updates do not ship binary media and leave original personal media, bootstrap and boot scripts untouched. An older installation without both private and public media needs the full source branding directory to use the new fallback.
+
 ## Release publishing
 
 Run the manually triggered **Publish stable runtime update** GitHub Actions workflow on main after the version has been incremented and tested, or explicitly advance the dedicated `publish-runtime` branch to that tested main commit. The publishing step verifies that its commit is still the current main head. Ordinary main pushes do not publish releases. It checks public-source hygiene, runs the test suite, builds a runtime-only ZIP and checksum, then creates the stable version tag and release with both assets. Do not dispatch for an untested revision. The menu ignores source-only GitHub tags and prereleases. New dependencies, system helpers or core changes require a separate reviewed installer; the runtime updater is intentionally not an OS updater.

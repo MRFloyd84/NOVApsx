@@ -2,7 +2,7 @@
 
 Dedizierte PlayStation-1-Oberfläche für Raspberry Pi 5 (primär 4 GB RAM), Fernseher und Controller. Keine Multi-System-Plattform.
 
-Die öffentliche Version 0.21.15 enthält weder BIOS noch Spiele oder private Medien. Eigene BIOS-Dumps und Spieldateien werden separat eingerichtet. Bestehende Nutzerdaten bleiben bei einem Update erhalten.
+Die öffentliche Version 0.22.2 enthält weder BIOS noch Spiele oder private Medien. Für neue Installationen ist ein eigenständiges öffentliches NOVApsx-Design mit Logo, Boot- und Spielstart-Intro sowie Menümusik enthalten. Persönliche Medien behalten Vorrang. Eigene BIOS-Dumps und Spieldateien werden separat eingerichtet. Bestehende Nutzerdaten bleiben bei einem Update erhalten.
 
 Die vollständige englische Anleitung mit Installationsbefehlen steht in [README.md](README.md). Deutsch und Englisch lassen sich im Menü unter Start → System → Sprache wählen.
 

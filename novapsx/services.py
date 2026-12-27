@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
 from .config import PROJECT_ROOT
+from .public_branding import media_with_fallback
 
 
 AUDIO_OUTPUTS = (
@@ -135,8 +136,7 @@ class MenuMusic:
 
     def _music_path(self) -> Path:
         raw = str(self.settings.get("path") or "media/menu_music.mp3")
-        path = Path(raw).expanduser()
-        return path if path.is_absolute() else PROJECT_ROOT / path
+        return media_with_fallback(raw, PROJECT_ROOT, "menu_music.mp3")
 
     def start(self) -> bool:
         if not bool(self.settings.get("enabled", True)) or self.is_running():

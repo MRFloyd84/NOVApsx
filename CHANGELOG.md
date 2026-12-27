@@ -1,5 +1,12 @@
 # Changes
 
+## 0.22.2
+
+- Bundled original NOVApsx public branding for clean installations: logo, 4.5-second boot animation, 3-second game intro and ambient menu loop.
+- Personal media and explicit custom paths retain priority; the public design is only a fallback.
+- Full source installs and optional Pi image preparation include reviewed assets; runtime-only updates remain source-only and do not replace installed media.
+- Public source guard checks the exact approved media SHA-256 digests and continues rejecting private media, firmware and game files.
+
 ## 0.22.1
 
 - Automatic per-game compatibility assessment from retained completed sessions, with retroactive evaluation and separate manual observations.

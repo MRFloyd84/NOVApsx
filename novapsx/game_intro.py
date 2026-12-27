@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .config import PROJECT_ROOT
+from .public_branding import media_with_fallback
 from .controller_devices import sdl_joystick_path
 
 
@@ -25,8 +26,7 @@ class IntroCleanupError(RuntimeError):
 
 def video_path(settings):
     raw = str(settings.get('path') or 'media/game_intro.mp4')
-    path = Path(raw).expanduser()
-    return path if path.is_absolute() else PROJECT_ROOT / path
+    return media_with_fallback(raw, PROJECT_ROOT, "game_intro.mp4")
 
 
 def controller_identity(joysticks, game_settings):
