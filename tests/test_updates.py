@@ -55,6 +55,28 @@ class UpdateTests(unittest.TestCase):
         app._update_confirm()
         self.assertEqual(app.state,"updates")
         self.assertFalse(app.update_busy)
+    def test_menu_draws_both_languages_with_pygame(self):
+        try:
+            import pygame
+        except ImportError:
+            self.skipTest("pygame unavailable")
+        from novapsx.ui import NovaPSXApp
+        pygame.font.init()
+        app = NovaPSXApp.__new__(NovaPSXApp)
+        app.pg=pygame
+        app.screen=pygame.Surface((960,720), pygame.SRCALPHA)
+        app.config={"language":"de"}
+        app._panel_cache={}
+        app.font=pygame.font.Font(None,23)
+        app.font_small=pygame.font.Font(None,17)
+        app.font_title=pygame.font.Font(None,44)
+        app._init_update()
+        for language in ("de","en"):
+            app.config["language"]=language
+            for state in ("updates","update_confirm"):
+                app.state=state
+                app._draw_updates()
+        pygame.font.quit()
     def test_launcher_failed_pending_reverts(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); scripts=root/'scripts'; scripts.mkdir()

@@ -73,8 +73,12 @@ class PiImagePreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as raw:
             target=Path(raw);self.checkout(target);builder.fix_loop_helper(target)
             script=(target/'scripts/common').read_text()
+            # Simulate the missing-device branch even on CI runners where
+            # /dev/loop0 already exists. Keep the actual parsed mknod args.
+            self.assertIn('[[ -b "$loopdev" ]]', script)
+            script=script.replace('[[ -b "$loopdev" ]]', '[[ -b "$MOCK_DEVICE_CHECK" ]]')
             for loop in ('/dev/loop0','/dev/loop0 (lost)','/dev/loop31 (lost)'):
-                result=subprocess.run(['bash','-c','losetup() { printf "%s\\n" "$MOCK_LOOP"; }; mknod() { printf "%s\\n" "$@"; }; '+script+'\nensure_next_loopdev'],env={'MOCK_LOOP':loop},text=True,capture_output=True,check=True)
+                result=subprocess.run(['bash','-c','losetup() { printf "%s\\n" "$MOCK_LOOP"; }; mknod() { printf "%s\\n" "$@"; }; '+script+'\nensure_next_loopdev'],env={'MOCK_LOOP':loop,'MOCK_DEVICE_CHECK':str(target/'nonexistent-device')},text=True,capture_output=True,check=True)
                 self.assertEqual(result.stdout.splitlines(),[loop.split()[0],'b','7',loop.split()[0].removeprefix('/dev/loop')])
 
 
