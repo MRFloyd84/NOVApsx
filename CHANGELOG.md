@@ -1,5 +1,12 @@
 # Changes
 
+## 0.23.0
+
+- Multiplayer check in the controller settings and individual game profiles, including effective launch port overrides, connected device identity, SDL and RetroArch udev indices, missing and duplicate mappings, and game-specific Multitap guidance.
+- Read-only snapshot updates on demand and when controllers connect or disconnect; no auto-remapping or saved configuration changes. Autoconfig-only layouts are reported as unverified, not broken.
+- Live controller test identifies the device, player and logical PlayStation button; Circle can be tested with a short press, or held for 1.2 seconds to exit.
+- Existing emulator launch mapping policy, games, saves, OS and branding retained. Physical multiplayer compatibility still needs testing per game.
+
 ## 0.22.2
 
 - Bundled original NOVApsx public branding for clean installations: logo, 4.5-second boot animation, 3-second game intro and ambient menu loop.

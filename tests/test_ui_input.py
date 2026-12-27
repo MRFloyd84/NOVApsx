@@ -51,7 +51,7 @@ class AxisNavigationTests(unittest.TestCase):
         app = NovaPSXApp.__new__(NovaPSXApp)
         fields = dict(app._profile_values())
 
-        self.assertEqual(GAME_PROFILE_COUNT, len(fields) + 1)
+        self.assertEqual(GAME_PROFILE_COUNT, len(fields) + 2)
         self.assertEqual(fields["audio_latency_ms"], (64, 96, 128, 48))
 
     def test_controller_menu_can_toggle_hardware_test_mode(self):

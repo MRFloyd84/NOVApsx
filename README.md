@@ -84,7 +84,7 @@ Use the library/storage menu for your existing game drive. Do not format a popul
 
 ## Controllers, discs and saves
 
-Assign your intended device to Controller 1 and complete its mapping. A single physical controller must not be assigned to both players. Existing mappings are retained; different connection modes may expose different device identities.
+Assign your intended device to Controller 1 and complete its mapping. A single physical controller must not be assigned to both players. Existing mappings are retained; different connection modes may expose different device identities. The multiplayer check in Controller settings and each game profile previews the configured SDL/udev mappings and reports disconnected or duplicate assignments and game-specific Multitap settings. It does not remap devices or certify gameplay. The button test shows the originating device and configured PlayStation button; hold Circle for 1.2 seconds to exit.
 
 PCSX-ReARMed direct disc selection uses the complete M3U plus RetroArch disc-index state; it does not imply the game can begin at a later story section. Metal Gear Solid Disc 2 can boot its menu, but a new game requests Disc 1. Save compatibility depends on region and game edition. Emulator Savestates are not portable between cores.
 

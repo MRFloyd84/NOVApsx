@@ -92,11 +92,11 @@ AUDIO_COUNT = 4
 MENU_GRAPHICS_COUNT = 6
 GAME_GRAPHICS_COUNT = 9
 MEMORY_ACTION_COUNT = 5
-CONTROLLER_MENU_COUNT = 6
+CONTROLLER_MENU_COUNT = 7
 HOME_COUNT = 3
 HUB_COUNT = 8
 GAME_ROOM_COUNT = 12
-GAME_PROFILE_COUNT = 30
+GAME_PROFILE_COUNT = 31
 METADATA_COUNT = 8
 GAME_MEDIA_COUNT = 4
 NAVIGATION_AXES = {
@@ -721,6 +721,12 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                     self.axis_repeat_at.clear()
                     self.held_hats.clear()
                     self.hat_repeat_at.clear()
+                    if self.state == "controller_check":
+                        self._refresh_controller_check()
+                    elif self.state == "controller_test":
+                        self.controller_test_message = "Controller-Verbindung geändert"
+                        self.controller_test_device = ""
+                        self.controller_test_exit = None
                     if self.state == "bluetooth" and not self.bluetooth_busy:
                         self._refresh_bluetooth_async(scan=False)
                 elif event.type == self.pg.KEYDOWN:
@@ -728,7 +734,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                         running = self._handle_key(event.key)
                 elif event.type == self.pg.JOYHATMOTION:
                     if self.state == "controller_test":
-                        self.controller_test_message = f"HAT {event.hat}: {event.value}"
+                        self._controller_test_event(event, f"HAT {event.hat}: {event.value}")
                         continue
                     x, y = event.value
                     key = (int(getattr(event, "instance_id", -1)), int(getattr(event, "hat", 0)))
@@ -745,7 +751,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 elif event.type == self.pg.JOYAXISMOTION:
                     if self.state == "controller_test":
                         if abs(float(event.value)) >= 0.25:
-                            self.controller_test_message = f"ACHSE {event.axis}: {float(event.value):+.2f}"
+                            self._controller_test_event(event, f"ACHSE {event.axis}: {float(event.value):+.2f}")
                         continue
                     if self.state == "controller_wizard":
                         if int(getattr(event, "instance_id", -1)) == self.controller_wizard_instance_id:
@@ -774,10 +780,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                         input_settings = self.config.get("input", {})
                         layout = self._layout_for_instance(instance_id) or {}
                         back_button = int(layout.get("circle_button", input_settings.get("back_button", 1)))
+                        self._controller_test_event(event, f"BUTTON {event.button}", layout)
                         if event.button == back_button:
-                            running = self._back()
-                            continue
-                        self.controller_test_message = f"BUTTON {event.button} · GERÄT {instance_id}"
+                            self.controller_test_exit = (instance_id, event.button)
                         continue
                     if self.state == "controller_wizard":
                         if instance_id == self.controller_wizard_instance_id:
@@ -799,6 +804,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 elif event.type == self.pg.JOYBUTTONUP:
                     instance_id = int(getattr(event, "instance_id", -1))
                     self.held_controller_buttons.pop((instance_id, event.button), None)
+                    if self.state == "controller_test" and self.controller_test_exit == (instance_id, event.button):
+                        self.controller_test_exit = None
+            self._controller_test_tick()
             self._check_settings_hold()
             self._repeat_navigation()
             if self.controller_refresh_pending:
@@ -976,6 +984,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         elif self.state == "game_profile":
             if self.profile_selection == GAME_PROFILE_COUNT - 1:
                 self.state = "gameroom"
+            elif self.profile_selection == GAME_PROFILE_COUNT - 2:
+                self._open_controller_check("game_profile")
             else:
                 self._adjust_game_profile(1)
         elif self.state == "game_metadata":
@@ -1032,9 +1042,12 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 self._open_controller_devices(self.controller_selection + 1)
             elif self.controller_selection == 4:
                 self._open_bluetooth()
+            elif self.controller_selection == 5:
+                self._open_controller_test()
             else:
-                self.controller_test_message = "Taste, Stick oder Steuerkreuz bewegen"
-                self.state = "controller_test"
+                self._open_controller_check("controller")
+        elif self.state == "controller_check":
+            self._refresh_controller_check()
         elif self.state == "controller_devices":
             if self.controller_device_selection >= len(self.joysticks):
                 self.state = "controller"
@@ -1282,7 +1295,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         if self.state in {"launching", "resume_game"} or self.state in SYSTEM_STATES or self.state in INFO_STATES:
             return
         if self.state not in {
-            "settings", "controller", "controller_devices", "controller_wizard", "bluetooth", "controller_test",
+            "settings", "controller", "controller_devices", "controller_wizard", "bluetooth", "controller_test", "controller_check",
             "audio", "menu_graphics", "game_graphics", "power", "power_confirm", "hub",
             "stats", "health", "bios", "library_info", "achievements", "manual"
         }:
@@ -1298,7 +1311,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         if self.state == "resume_game" or self.state in SYSTEM_STATES or self.state in INFO_STATES:
             return
         if self.state in {
-            "settings", "controller", "controller_devices", "controller_wizard", "bluetooth", "controller_test",
+            "settings", "controller", "controller_devices", "controller_wizard", "bluetooth", "controller_test", "controller_check",
             "audio", "menu_graphics", "game_graphics", "power", "power_confirm", "launching",
             "hub", "stats", "health", "bios", "library_info", "achievements", "setup"
         }:
@@ -1888,7 +1901,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
 
     def _adjust_game_profile(self, direction: int) -> None:
         game = self.room_game
-        if game is None or self.profile_selection >= GAME_PROFILE_COUNT - 1:
+        if game is None or self.profile_selection >= len(self._profile_values()):
             return
         field, choices = self._profile_values()[self.profile_selection]
         profile = self.catalog.record(game).setdefault("profile", {})
@@ -2018,6 +2031,138 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         if not self._start_background_task("smart", worker):
             self.smart_busy = False
 
+    def _launch_controller_joystick(self, player: int, settings: dict[str, Any],
+                                    profile: dict[str, Any]) -> Any | None:
+        joystick = self.player_joysticks.get(player)
+        try:
+            port = int(settings.get(f"controller_port_p{player}", player))
+        except (TypeError, ValueError):
+            port = player
+        if f"controller_port_p{player}" in profile or port != player:
+            selected = launch_joypad_index(player, 0, port, per_game_override=True)
+            return self.joysticks[selected] if 0 <= selected < len(self.joysticks) else None
+        return joystick
+
+    def _open_controller_test(self) -> None:
+        self._clear_test_navigation()
+        self.controller_test_message = "Taste, Stick oder Steuerkreuz bewegen"
+        self.controller_test_device = ""
+        self.controller_test_exit = None
+        self.state = "controller_test"
+
+    def _clear_test_navigation(self) -> None:
+        for name in ("held_controller_buttons", "axis_directions", "axis_repeat_at",
+                     "held_hats", "hat_repeat_at"):
+            getattr(self, name, {}).clear()
+
+    def _controller_test_event(self, event: Any, message: str,
+                               layout: dict[str, Any] | None = None) -> None:
+        instance = int(getattr(event, "instance_id", -1))
+        joystick = next((pad for pad in self.joysticks if int(pad.get_instance_id()) == instance), None)
+        player = next((p for p, pad in self.player_joysticks.items()
+                       if int(pad.get_instance_id()) == instance), None)
+        if joystick is None:
+            self.controller_test_device = "Gerät nicht mehr verbunden"
+        else:
+            slot = f"P{player}" if player else self._t("Nicht zugeordnet")
+            self.controller_test_device = f"{slot} · SDL #{self.joysticks.index(joystick)} · {joystick.get_name()}"
+        if layout is not None:
+            labels = [self._t(label) for key, label in PLAYSTATION_BUTTON_STEPS
+                      if layout.get(key) == event.button]
+            message += " · " + (", ".join(labels) if labels else self._t("Keine eigene Belegung"))
+        self.controller_test_message = message
+
+    def _controller_test_tick(self) -> None:
+        if self.state != "controller_test" or self.controller_test_exit is None:
+            return
+        started = self.held_controller_buttons.get(self.controller_test_exit)
+        if started is not None and time.monotonic() - started >= 1.2:
+            self._back()
+
+    def _open_controller_check(self, return_state: str) -> None:
+        self.controller_check_return = return_state
+        self.state = "controller_check"
+        self._refresh_controller_check()
+
+    def _refresh_controller_check(self) -> None:
+        try:
+            self._build_controller_check()
+        except Exception:
+            logging.getLogger(__name__).exception("Controller-Prüfung fehlgeschlagen")
+            self.controller_check_title = self._t("Prüfung fehlgeschlagen")
+            self.controller_check_backend = self._t("Emulator-Zuordnung ungeprüft")
+            self.controller_check_connected = len(self.joysticks)
+            self.controller_check_rows = ()
+            self.controller_check_summary = self._t("Bitte erneut prüfen oder Controller neu verbinden.")
+
+    def _build_controller_check(self) -> None:
+        game = self.room_game if self.controller_check_return == "game_profile" else None
+        self.controller_check_title = game.title if game else self._t("Standardbelegung")
+        profile = {}
+        settings = copy.deepcopy(self.config.get("emulator", {}))
+        self.controller_check_summary = self._t("Spielprofile können diese Zuordnung überschreiben.")
+        if game:
+            record = self.catalog.record(game)
+            profile = record.get("profile", {})
+            profile = profile if isinstance(profile, dict) else {}
+            settings = self.catalog.effective_settings(game, settings)
+            settings = PerformanceManager(self.config.get("performance", {})).emulator_settings(settings)
+            settings = prepare_ps1_launch_settings(settings, game.path, record.get("metadata", {}))
+            self.controller_check_summary = f"{self._t('Spieler laut Profil')}: {settings['players']} · Multitap: {self._t(str(settings.get('multitap') or 'auto'))}"
+            if settings["players"] > 2 and settings.get("multitap") == "disabled":
+                self.controller_check_summary += " · " + self._t("Multitap fehlt")
+        backend = ""
+        try:
+            backend = detect_emulator(settings).name
+        except LaunchError:
+            pass
+        self.controller_check_backend = backend or self._t("Emulator nicht erkannt")
+        use_udev = backend == "retroarch" and str(settings.get("joypad_driver") or "udev") == "udev"
+        pads = ()
+        driver_error = False
+        if use_udev:
+            try:
+                pads = enumerate_udev_pads()
+            except (ControllerDeviceError, OSError):
+                driver_error = True
+        used_instances: set[int] = set()
+        used_indices: set[int] = set()
+        rows = []
+        for player, key in self._controller_layout_keys():
+            layout = settings.get(key)
+            if not isinstance(layout, dict) or not layout.get("enabled"):
+                rows.append((player, "", "Kein eigenes Layout", False))
+                continue
+            joystick = self._launch_controller_joystick(player, settings, profile)
+            if joystick is None or joystick not in self.joysticks:
+                rows.append((player, str(layout.get("device_name") or ""), "Nicht verbunden / nicht zugeordnet", False))
+                continue
+            instance = int(joystick.get_instance_id())
+            index = self.joysticks.index(joystick)
+            label = f"{joystick.get_name()} · SDL #{index}"
+            if instance in used_instances:
+                rows.append((player, label, "Doppelte Gerätezuordnung", False))
+                continue
+            used_instances.add(instance)
+            if not backend or backend == "custom":
+                rows.append((player, label, "Emulator-Zuordnung ungeprüft", False))
+                continue
+            if driver_error:
+                rows.append((player, label, "udev-Erkennung fehlgeschlagen", False))
+                continue
+            try:
+                emulator_index = resolve_udev_index(joystick, pads) if use_udev else index
+            except (ControllerDeviceError, OSError):
+                rows.append((player, label, "Emulator-Zuordnung nicht eindeutig", False))
+                continue
+            if emulator_index in used_indices:
+                rows.append((player, label, "Doppelte Emulator-Zuordnung", False))
+                continue
+            used_indices.add(emulator_index)
+            rows.append((player, label, f"{self._t('Zuordnung erkannt')} · {'udev' if use_udev else 'SDL'} #{emulator_index}", True))
+        self.controller_check_rows = tuple(rows)
+        self.controller_check_connected = len(self.joysticks)
+
     def _apply_launch_controller_assignments(
         self, library_game: Game, game_settings: dict[str, Any], *, emulator_name: str | None = None
     ) -> None:
@@ -2043,16 +2188,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             if not layout.get("enabled"):
                 game_settings[key] = layout
                 continue
-            joystick = self.player_joysticks.get(player)
-            try:
-                port = int(game_settings.get(f"controller_port_p{player}", player))
-            except (TypeError, ValueError):
-                port = player
-            explicit_port = f"controller_port_p{player}" in profile or port != player
-            if explicit_port:
-                selected_index = launch_joypad_index(player, 0, port, per_game_override=True)
-                joystick = (self.joysticks[selected_index]
-                            if 0 <= selected_index < len(self.joysticks) else None)
+            joystick = self._launch_controller_joystick(player, game_settings, profile)
             if joystick is None or joystick not in self.joysticks:
                 if player == 1:
                     raise ControllerDeviceError("Spieler 1: Zugeordneter Controller ist nicht verbunden.")
@@ -2399,7 +2535,13 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.error = ""
             return True
         if self.state == "controller_test":
+            self.controller_test_exit = None
+            self._clear_test_navigation()
             self.state = "controller"
+            self.error = ""
+            return True
+        if self.state == "controller_check":
+            self.state = self.controller_check_return
             self.error = ""
             return True
         if self.state == "controller_devices":
@@ -2516,6 +2658,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self._draw_controller_wizard(width, height)
         elif self.state == "controller_test":
             self._draw_controller_test(width, height)
+        elif self.state == "controller_check":
+            self._draw_controller_check()
         elif self.state == "bluetooth":
             self._draw_bluetooth(width, height)
         elif self.state == "audio":
@@ -3057,6 +3201,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             else:
                 rendered = friendly.get(str(value).casefold(), str(value).upper())
             values.append((label, rendered))
+        values.append(("MEHRSPIELER-CHECK", "Bestätigen: Startzuordnung prüfen"))
         values.append(("ZURÜCK", ""))
         visible_rows = 16
         start = max(0, min(self.profile_selection - 7, len(values) - visible_rows))
@@ -3603,64 +3748,26 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
 
     def _draw_controller(self, width: int, height: int) -> None:
         heading = self.font_title.render(self._t("CONTROLLER"), True, BLUE_DARK)
-        self.screen.blit(heading, (int(width * 0.1), int(height * 0.09)))
-        panel = self.pg.Rect(int(width * 0.1), int(height * 0.18), int(width * 0.8), int(height * 0.64))
+        self.screen.blit(heading, (96, 65))
+        panel = self.pg.Rect(96, 130, 768, 480)
         self._panel(panel)
-        emulator_settings = self.config["emulator"]
-        layouts = tuple(emulator_settings.get(key, {}) for _, key in self._controller_layout_keys())
-        for index in range(4):
-            joystick = self.player_joysticks.get(index + 1)
-            layout = layouts[index]
-            configured = bool(layout.get("enabled"))
-            configured_name = str(layout.get("device_name") or "Kein Gerät zugewiesen")
-            detail = joystick.get_name() if joystick else configured_name
-            state = "Layout aktiv" if configured else "Layout fehlt"
-            connection = "VERBUNDEN" if joystick else "NICHT VERBUNDEN"
-            row = self.pg.Rect(panel.left + 30, panel.top + 12 + index * 62, panel.width - 60, 56)
-            selected = self.controller_selection == index
-            if selected:
-                self.pg.draw.rect(self.screen, BLUE, row, border_radius=6)
-            title = self.font.render(self._t(f"SPIELER {index + 1}"), True, WHITE if selected else TEXT)
-            info = self.font_small.render(
-                self._t(f"{self._ellipsize(self.font_small, self._t(detail), 340)} · {connection} · {state}"),
-                True,
-                WHITE if selected else (GREEN if joystick else RED),
-            )
-            self.screen.blit(title, (row.left + 16, row.top + 4))
-            self.screen.blit(info, (row.left + 190, row.top + 10))
-            hint = self.font_small.render(self._t("Bestätigen: Gerät und Layout"), True, WHITE if selected else MUTED)
-            self.screen.blit(hint, (row.left + 16, row.bottom - 20))
-
-        bluetooth_row = self.pg.Rect(panel.left + 30, panel.top + 265, panel.width - 60, 56)
-        bluetooth_selected = self.controller_selection == 4
-        if bluetooth_selected:
-            self.pg.draw.rect(self.screen, BLUE, bluetooth_row, border_radius=6)
-        bluetooth_title = self.font.render(
-            self._t("BLUETOOTH"),
-            True,
-            WHITE if bluetooth_selected else TEXT,
-        )
-        bluetooth_detail = self.font_small.render(
-            self._t("Controller suchen, koppeln und verbinden"),
-            True,
-            WHITE if bluetooth_selected else MUTED,
-        )
-        self.screen.blit(bluetooth_title, (bluetooth_row.left + 16, bluetooth_row.top + 6))
-        self.screen.blit(bluetooth_detail, (bluetooth_row.left + 190, bluetooth_row.top + 11))
-        test_row = self.pg.Rect(panel.left + 30, panel.top + 327, panel.width - 60, 48)
-        test_selected = self.controller_selection == 5
-        if test_selected:
-            self.pg.draw.rect(self.screen, BLUE, test_row, border_radius=6)
-        test_title = self.font.render(self._t("TASTENTEST"), True, WHITE if test_selected else TEXT)
-        test_detail = self.font_small.render(self._t("Live-Anzeige für Buttons, Sticks und D-Pad"), True, WHITE if test_selected else MUTED)
-        self.screen.blit(test_title, (test_row.left + 16, test_row.top + 7))
-        self.screen.blit(test_detail, (test_row.left + 190, test_row.top + 13))
-        rescue = self.font_small.render(
-            self._t("Spieler 1: Select + Start beendet das Spiel · Notzugang: Bestätigen 2,5 s halten"),
-            True,
-            MUTED,
-        )
-        self.screen.blit(rescue, rescue.get_rect(center=(panel.centerx, panel.bottom - 38)))
+        rows = []
+        emulator = self.config["emulator"]
+        for player, key in self._controller_layout_keys():
+            layout = emulator.get(key, {})
+            joystick = self.player_joysticks.get(player)
+            name = joystick.get_name() if joystick else str(layout.get("device_name") or "Kein Gerät zugewiesen")
+            status = "VERBUNDEN" if joystick else "NICHT VERBUNDEN"
+            layout_status = "Layout aktiv" if layout.get("enabled") else "Layout fehlt"
+            rows.append((f"SPIELER {player}", f"{status} · {layout_status} · {name}"))
+        rows.extend((
+            ("BLUETOOTH", "Controller suchen, koppeln und verbinden"),
+            ("TASTENTEST", "Live-Anzeige für Buttons, Sticks und D-Pad"),
+            ("MEHRSPIELER-CHECK", "Gerätezuordnung prüfen"),
+        ))
+        self._draw_option_rows(panel, tuple(rows), self.controller_selection, row_height=55, top_offset=12)
+        rescue = self.font_small.render(self._t("Spieler 1: Select + Start beendet das Spiel · Notzugang: Bestätigen 2,5 s halten"), True, MUTED)
+        self.screen.blit(rescue, rescue.get_rect(center=(panel.centerx, panel.bottom - 34)))
 
     def _draw_controller_test(self, width: int, height: int) -> None:
         heading = self.font_title.render(self._t("CONTROLLER-TASTENTEST"), True, BLUE_DARK)
@@ -3668,11 +3775,34 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         panel = self.pg.Rect(100, 170, 760, 370)
         self._panel(panel)
         connected = self.font.render(self._t(f"{len(self.joysticks)} CONTROLLER VERBUNDEN"), True, GREEN if self.joysticks else RED)
-        self.screen.blit(connected, connected.get_rect(center=(panel.centerx, panel.top + 65)))
-        event = self.font_large.render(self._t(self.controller_test_message), True, BLUE_DARK)
+        self.screen.blit(connected, connected.get_rect(center=(panel.centerx, panel.top + 55)))
+        device = self.font_small.render(self._ellipsize(self.font_small, self.controller_test_device, 700), True, TEXT)
+        self.screen.blit(device, device.get_rect(center=(panel.centerx, panel.top + 120)))
+        event = self.font_large.render(self._ellipsize(self.font_large, self._t(self.controller_test_message), 700), True, BLUE_DARK)
         self.screen.blit(event, event.get_rect(center=panel.center))
-        hint = self.font_small.render(self._t("Escape / Kreis beendet den Test"), True, MUTED)
+        hint = self.font_small.render(self._t("Kreis 1,2 s halten oder Escape: Test beenden"), True, MUTED)
         self.screen.blit(hint, hint.get_rect(center=(panel.centerx, panel.bottom - 48)))
+
+    def _draw_controller_check(self) -> None:
+        heading = self.font_title.render(self._t("MEHRSPIELER-CHECK"), True, BLUE_DARK)
+        self.screen.blit(heading, (80, 45))
+        panel = self.pg.Rect(80, 125, 800, 490)
+        self._panel(panel)
+        def line(value: str, y: int, *, color: Any = TEXT, font: Any = None) -> None:
+            font = font or self.font_small
+            surface = font.render(self._ellipsize(font, value, panel.width - 56), True, color)
+            self.screen.blit(surface, (panel.left + 28, y))
+        line(self.controller_check_title, panel.top + 12, font=self.font)
+        line(f"{self.controller_check_backend} · {self._t(str(self.controller_check_connected) + ' CONTROLLER VERBUNDEN')}", panel.top + 47)
+        for i, (player, name, status, ok) in enumerate(self.controller_check_rows):
+            y = panel.top + 82 + i * 70
+            row = self.pg.Rect(panel.left + 18, y, panel.width - 36, 64)
+            self.pg.draw.rect(self.screen, PANEL_ALT, row, border_radius=6)
+            line(f"P{player} · {self._t(name) if name else self._t('Kein Gerät zugewiesen')}", y + 5, font=self.font)
+            line(self._t(status), y + 34, color=GREEN if ok else MUTED)
+        line(self.controller_check_summary, panel.top + 374)
+        line(self._t("Nur Zuordnung geprüft, kein Spieltest."), panel.top + 404)
+        line(self._t("Bestätigen: neu prüfen · Kreis: zurück"), panel.top + 446, color=MUTED)
 
     def _draw_controller_devices(self, width: int, height: int) -> None:
         heading = self.font_title.render(
