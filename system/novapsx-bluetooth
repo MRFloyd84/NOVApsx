@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Narrow root helper for NovaPSX Bluetooth controller management."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+
+
+ADDRESS = re.compile(r"^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+
+
+def run(
+    command: list[str],
+    *,
+    timeout: int = 20,
+    input_text: str | None = None,
+    check: bool = True,
+) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(
+            command,
+            check=check,
+            capture_output=True,
+            text=True,
+            input=input_text,
+            timeout=timeout,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(f"Benötigtes Programm fehlt: {command[0]}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Bluetooth-Aktion hat zu lange gedauert.") from exc
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or str(exc)).strip()
+        raise RuntimeError(detail.splitlines()[-1] if detail else "Bluetooth-Aktion fehlgeschlagen.") from exc
+
+
+def ensure_adapter() -> None:
+    if shutil.which("bluetoothctl") is None:
+        raise RuntimeError("bluetoothctl ist nicht installiert.")
+    if shutil.which("rfkill") is not None:
+        run(["rfkill", "unblock", "bluetooth"], timeout=8, check=False)
+    run(["systemctl", "start", "bluetooth.service"], timeout=12)
+    result = run(["bluetoothctl", "list"], timeout=8)
+    if not any(line.startswith("Controller ") for line in result.stdout.splitlines()):
+        raise RuntimeError("Kein Bluetooth-Adapter gefunden.")
+    run(["bluetoothctl", "power", "on"], timeout=10)
+
+
+def device_info(address: str) -> dict[str, str]:
+    result = run(["bluetoothctl", "info", address], timeout=8, check=False)
+    values: dict[str, str] = {}
+    for line in result.stdout.splitlines():
+        stripped = line.strip()
+        if ": " in stripped:
+            key, value = stripped.split(": ", 1)
+            values[key] = value
+    return values
+
+
+def device_addresses() -> list[tuple[str, str]]:
+    result = run(["bluetoothctl", "devices"], timeout=10)
+    devices: list[tuple[str, str]] = []
+    for line in result.stdout.splitlines():
+        match = re.match(r"^Device ((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+(.+)$", line.strip())
+        if match:
+            devices.append((match.group(1).upper(), match.group(2).strip()))
+    return devices
+
+
+def print_devices() -> None:
+    for address, fallback_name in device_addresses():
+        info = device_info(address)
+        name = (info.get("Name") or info.get("Alias") or fallback_name).replace("\t", " ").replace("\n", " ")
+        paired = "1" if info.get("Paired", "no").casefold() == "yes" else "0"
+        trusted = "1" if info.get("Trusted", "no").casefold() == "yes" else "0"
+        connected = "1" if info.get("Connected", "no").casefold() == "yes" else "0"
+        battery_raw = info.get("Battery Percentage", "")
+        battery_match = re.search(r"\((\d+)\)", battery_raw)
+        battery = battery_match.group(1) if battery_match else ""
+        rssi_match = re.search(r"-?\d+", info.get("RSSI", ""))
+        rssi = rssi_match.group(0) if rssi_match else ""
+        print(f"{address}\t{paired}\t{trusted}\t{connected}\t{battery}\t{rssi}\t{name}")
+
+
+def checked_address(raw: str) -> str:
+    if not ADDRESS.fullmatch(raw):
+        raise RuntimeError("Ungültige Bluetooth-Adresse.")
+    return raw.upper()
+
+
+def pair(address: str) -> None:
+    # Wait for Pair to complete before running trust/connect. Piping quit
+    # immediately into interactive bluetoothctl can terminate pending pairing.
+    run(["bluetoothctl", "--agent", "NoInputNoOutput", "--timeout", "30", "pair", address], timeout=35, check=False)
+    info = device_info(address)
+    if info.get("Paired", "no").casefold() != "yes":
+        raise RuntimeError("Kopplung fehlgeschlagen. Controller erneut in den Pairing-Modus versetzen.")
+    run(["bluetoothctl", "trust", address], timeout=10)
+    if info.get("Connected", "no").casefold() != "yes":
+        run(["bluetoothctl", "connect", address], timeout=20)
+    info = device_info(address)
+    if info.get("Connected", "no").casefold() != "yes":
+        raise RuntimeError("Controller gekoppelt, aber nicht verbunden. Erneut verbinden.")
+
+
+def main(arguments: list[str]) -> int:
+    if len(arguments) not in {1, 2}:
+        raise RuntimeError("Erlaubt: status, list, scan, pair MAC oder connect MAC.")
+    action = arguments[0]
+    if action not in {"status", "list", "scan", "pair", "connect"}:
+        raise RuntimeError("Nicht erlaubte Bluetooth-Aktion.")
+    if action in {"pair", "connect"} and len(arguments) != 2:
+        raise RuntimeError("Bluetooth-Adresse fehlt.")
+    if action not in {"pair", "connect"} and len(arguments) != 1:
+        raise RuntimeError("Unerwartetes Argument.")
+
+    ensure_adapter()
+    if action == "status":
+        print("Bluetooth bereit")
+    elif action == "list":
+        print_devices()
+    elif action == "scan":
+        run(["bluetoothctl", "pairable", "on"], timeout=8)
+        # bluetoothctl returns after the configured timeout; discoveries remain
+        # in BlueZ's device cache and are listed immediately afterwards.
+        run(["bluetoothctl", "--timeout", "12", "scan", "on"], timeout=18, check=False)
+        print_devices()
+    elif action == "pair":
+        pair(checked_address(arguments[1]))
+    else:
+        address = checked_address(arguments[1])
+        run(["bluetoothctl", "connect", address], timeout=20)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1)

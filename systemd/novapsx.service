@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-only
+[Unit]
+Description=NovaPSX console shell
+After=local-fs.target sound.target bluetooth.service
+Wants=bluetooth.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+User=novapsx
+Group=novapsx
+WorkingDirectory=/opt/novapsx
+Environment=HOME=/home/novapsx
+Environment=PYTHONUNBUFFERED=1
+Environment=PYGAME_HIDE_SUPPORT_PROMPT=1
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=alsa
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+ExecStart=/opt/novapsx/scripts/start-novapsx.sh
+Restart=always
+RestartSec=2
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target

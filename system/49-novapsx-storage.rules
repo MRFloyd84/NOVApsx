@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
+polkit.addRule(function(action, subject) {
+    var allowed = [
+        "org.freedesktop.udisks2.filesystem-mount",
+        "org.freedesktop.udisks2.filesystem-mount-system",
+        "org.freedesktop.udisks2.filesystem-mount-other-seat"
+    ];
+    if (subject.user === "novapsx" && allowed.indexOf(action.id) !== -1) {
+        return polkit.Result.YES;
+    }
+});

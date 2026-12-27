@@ -1,0 +1,2073 @@
+{
+  "messages": {
+    "ABBRECHEN": "CANCEL",
+    "ABSPANN": "CREDITS",
+    "AKKU": "BATTERY",
+    "AKTIV": "ACTIVE",
+    "AKTIVER EMULATOR": "ACTIVE EMULATOR",
+    "ALLES MINDESTENS EINMAL GESTARTET": "EVERY GAME STARTED",
+    "ALTE SICHERUNG ZUORDNEN?": "ASSIGN OLD BACKUP?",
+    "ANIMATIONEN": "ANIMATIONS",
+    "ANSCHLUSS": "PORT",
+    "ANSEHEN": "VIEW",
+    "ANSICHT": "VIEW",
+    "AUDIOAUSGANG": "AUDIO OUTPUT",
+    "AUDIOPUFFER": "AUDIO BUFFER",
+    "AUS": "OFF",
+    "AUSSCHALTEN": "POWER",
+    "AUTOMATISCH": "AUTOMATIC",
+    "BACKUP ERSTELLEN": "CREATE BACKUP",
+    "BACKUP WIEDERHERSTELLEN": "RESTORE BACKUP",
+    "BACKUP WIEDERHERSTELLEN?": "RESTORE BACKUP?",
+    "BACKUP-ZIEL": "BACKUP DESTINATION",
+    "BENUTZERDEFINIERT": "CUSTOM",
+    "BEREIT": "READY",
+    "BESTÄTIGEN: GAME ROOM": "CONFIRM: GAME ROOM",
+    "BIBLIOTHEK": "LIBRARY",
+    "BIBLIOTHEK-ANALYSE": "LIBRARY ANALYSIS",
+    "BILDFILTER": "IMAGE FILTER",
+    "BILDSCHIRMMODUS": "DISPLAY MODE",
+    "BIOS-WARNUNG": "BIOS WARNING",
+    "BLUETOOTH-CONTROLLER": "BLUETOOTH CONTROLLERS",
+    "CONTROLLER-LATENZ": "CONTROLLER LATENCY",
+    "CONTROLLER-TASTENTEST": "CONTROLLER TEST",
+    "COVER WIRD GELADEN …": "LOADING COVER …",
+    "COVER WIRD GESUCHT …": "SEARCHING FOR COVER …",
+    "CPU ÜBER 80 °C": "CPU ABOVE 80 °C",
+    "CPU-TEMPERATUR": "CPU TEMPERATURE",
+    "DIGITALES PAD": "DIGITAL PAD",
+    "DISC WECHSELN": "CHANGE DISC",
+    "DISC WIRD GELADEN": "LOADING DISC",
+    "DREIECK": "TRIANGLE",
+    "DROSSELUNG JETZT": "THROTTLING NOW",
+    "DURCHGESPIELT": "COMPLETED",
+    "EIN": "ON",
+    "EMULATOR FEHLT": "EMULATOR MISSING",
+    "ENERGIE": "POWER",
+    "ENTWICKLER": "DEVELOPER",
+    "ERFASSTE SITZUNGEN": "RECORDED SESSIONS",
+    "ERSCHEINUNGSJAHR": "RELEASE YEAR",
+    "ERSTER KONTAKT": "FIRST CONTACT",
+    "FAVORIT": "FAVOURITE",
+    "FAVORITEN": "FAVOURITES",
+    "FEHLERHAFTE LETZTE STARTS": "RECENT FAILED STARTS",
+    "FEHLT ODER UNGÜLTIG": "MISSING OR INVALID",
+    "FENSTER": "WINDOWED",
+    "FORTSETZEN": "RESUME",
+    "FREIER PLATZ": "FREE SPACE",
+    "FREIGESCHALTET": "UNLOCKED",
+    "GANZZAHLIGE SKALIERUNG": "INTEGER SCALING",
+    "GEKOPPELT · Bestätigen zum Verbinden": "PAIRED · Confirm to connect",
+    "GEMEINSAM": "SHARED",
+    "GERÄT FÜR SPIELER": "DEVICE FOR PLAYER",
+    "GESAMTSPIELZEIT": "TOTAL PLAY TIME",
+    "GLATT": "SMOOTH",
+    "HANDBUCH": "MANUAL",
+    "HARDWARE-TESTMODUS": "HARDWARE TEST MODE",
+    "HEUTE DAMALS": "ON THIS DAY",
+    "HEUTE DAMALS: Veröffentlichungsdatum in Metadaten ergänzen": "ON THIS DAY: Add the release date in metadata",
+    "HINWEIS": "NOTE",
+    "IN ORDNUNG": "OK",
+    "IN PAPIERKORB": "MOVE TO TRASH",
+    "INTERNE AUFLÖSUNG": "INTERNAL RESOLUTION",
+    "JA": "YES",
+    "JAHR OFFEN": "YEAR UNKNOWN",
+    "KARTE WÄHLEN": "SELECT CARD",
+    "KATALOG": "CATALOGUE",
+    "KEINE": "NONE",
+    "KEINE DISCS ERKANNT": "NO DISCS FOUND",
+    "KEINE KRITISCHE WARNUNG": "NO CRITICAL WARNING",
+    "KEINE ZUGEORDNETE SICHERUNG": "NO MATCHING BACKUP",
+    "KREIS": "CIRCLE",
+    "LAUTSTÄRKE": "VOLUME",
+    "LEER": "EMPTY",
+    "LETZTE SICHERUNG": "LAST BACKUP",
+    "LIVE-ANALYSE": "LIVE ANALYSIS",
+    "LIVE-FPS & ANALYSE": "LIVE FPS & ANALYSIS",
+    "LOKAL GESPEICHERT": "SAVED LOCALLY",
+    "LOKALER SPEICHER": "LOCAL STORAGE",
+    "LOKALES COVER FEHLT": "LOCAL COVER MISSING",
+    "MEDIEN": "MEDIA",
+    "MEISTGESPIELT": "MOST PLAYED",
+    "MENÜ-GRAFIK": "MENU GRAPHICS",
+    "MENÜ-WIEDERHOLUNG": "MENU REPEAT",
+    "MENÜFILTER": "MENU FILTER",
+    "MENÜMUSIK": "MENU MUSIC",
+    "METADATEN": "METADATA",
+    "MITTEL": "MEDIUM",
+    "MONAT": "MONTH",
+    "NEIN": "NO",
+    "NEU SUCHEN": "SEARCH AGAIN",
+    "NEU · Bestätigen zum Koppeln": "NEW · Confirm to pair",
+    "NEUSTART": "RESTART",
+    "NEUSTARTEN": "RESTART",
+    "NICHT BEREIT": "NOT READY",
+    "NICHT EINGEHÄNGT": "NOT MOUNTED",
+    "NICHT ERKANNT": "NOT DETECTED",
+    "NICHT GEFUNDEN": "NOT FOUND",
+    "NICHT VERBUNDEN": "NOT CONNECTED",
+    "NICHT VERFÜGBAR": "UNAVAILABLE",
+    "NIE GESTARTET": "NEVER STARTED",
+    "NIEDRIG": "LOW",
+    "NOCH KEIN SPIEL GESTARTET": "NO GAMES STARTED YET",
+    "NOCH KEINE DATEN": "NO DATA YET",
+    "NOCH KEINE SPIELSTÄNDE GEFUNDEN": "NO SAVES FOUND YET",
+    "NOVA-ERFOLGE": "NOVA ACHIEVEMENTS",
+    "NOVA-ZENTRALE": "NOVA HUB",
+    "NÄCHSTE SEITE": "NEXT PAGE",
+    "OFFEN": "OPEN",
+    "ONLINE NICHT GEFUNDEN": "NOT FOUND ONLINE",
+    "PAL-SPIELE KÖNNEN EIN PAL-BIOS BENÖTIGEN": "PAL GAMES MAY REQUIRE A PAL BIOS",
+    "PERFORMANCE-MODUS": "PERFORMANCE MODE",
+    "PLAYSTATION-LAYOUT · SPIELER": "PLAYSTATION LAYOUT · PLAYER",
+    "PRO SPIEL": "PER GAME",
+    "PRÜFSUMME UND ZUORDNUNG OK": "CHECKSUM AND IDENTITY OK",
+    "PRÜFUNG": "CHECK",
+    "PRÜFUNG NÖTIG": "CHECK REQUIRED",
+    "QUADRAT": "SQUARE",
+    "RAM-BELEGUNG": "RAM USAGE",
+    "RETRO-STATISTIK": "RETRO STATISTICS",
+    "SAMMLER": "COLLECTOR",
+    "SCHARF": "SHARP",
+    "SCHWACH": "LIGHT",
+    "SEITE": "PAGE",
+    "SEITE NICHT VERFÜGBAR": "PAGE UNAVAILABLE",
+    "SICHER AUSSCHALTEN": "SHUT DOWN SAFELY",
+    "SICHERUNGEN": "BACKUPS",
+    "SICHERUNGEN PRÜFEN": "CHECK BACKUPS",
+    "SMART WIRD AUSGELESEN …": "READING SMART …",
+    "SMART-WARNUNG": "SMART WARNING",
+    "SPEICHER FAST VOLL": "STORAGE ALMOST FULL",
+    "SPIEL-METADATEN": "GAME METADATA",
+    "SPIELAUSGABE": "GAME OUTPUT",
+    "SPIELE": "GAMES",
+    "SPIELE-SSD": "GAME SSD",
+    "SPIELELAUFWERKE": "GAME DRIVES",
+    "SPIELEN": "PLAY",
+    "SPIELER": "PLAYER",
+    "SPIELFILTER": "GAME FILTER",
+    "SPIELGRAFIK & LATENZ": "GAME GRAPHICS & LATENCY",
+    "SPIELLAUTSTÄRKE": "GAME VOLUME",
+    "SPIELMEDIEN": "GAME MEDIA",
+    "SPIELPROFIL": "GAME PROFILE",
+    "SPIELREGION": "GAME REGION",
+    "SPIELSTAND IN PAPIERKORB?": "MOVE SAVE TO TRASH?",
+    "SPIELSTARTS": "GAME STARTS",
+    "SPIELSTÄNDE": "SAVES",
+    "STAMMSPIEL": "MAIN GAME",
+    "STARK": "STRONG",
+    "START: SYSTEM": "START: SYSTEM",
+    "SUCHE LÄUFT …": "SEARCHING …",
+    "SYSTEMLAST 1 MIN": "SYSTEM LOAD 1 MIN",
+    "SYSTEMPRÜFUNG": "SYSTEM CHECK",
+    "SYSTEMSPEICHER": "SYSTEM STORAGE",
+    "TAG": "DAY",
+    "TASTENTEST": "BUTTON TEST",
+    "UNBEKANNT": "UNKNOWN",
+    "VERBUNDEN": "CONNECTED",
+    "VOLLBILD": "FULLSCREEN",
+    "VORIGE SEITE": "PREVIOUS PAGE",
+    "WARNUNG SEIT START": "WARNING SINCE BOOT",
+    "WARNUNG": "WARNING",
+    "WIEDERHERST.": "RESTORE",
+    "WIRD AUS METADATEN ANGEZEIGT": "SHOWN FROM METADATA",
+    "WIRD GESUCHT ODER FEHLT": "SEARCHING OR MISSING",
+    "WIRKLICH": "CONFIRM",
+    "ZEITREISE": "TIME TRAVEL",
+    "ZIEL": "DESTINATION",
+    "ZUFALLSTIPP": "RANDOM PICK",
+    "ZULETZT GESPIELT": "RECENTLY PLAYED",
+    "ZURÜCK": "BACK",
+    "ÜBERSICHT": "OVERVIEW",
+    "SPRACHE / LANGUAGE": "LANGUAGE / SPRACHE",
+    "Deutsch": "German",
+    "Englisch": "English",
+    "Unbekannt": "Unknown",
+    "Automatisch": "Automatic",
+    "Normal": "Normal",
+    "Niedrig": "Low",
+    "Aus": "Off",
+    "Ein": "On",
+    "Digitales Pad": "Digital pad",
+    "Kampfspiel": "Fighting",
+    "Rennspiel": "Racing",
+    "Sport": "Sports",
+    "Abenteuer": "Adventure",
+    "Puzzle": "Puzzle",
+    "Jump & Run": "Platformer",
+    "Strategie": "Strategy",
+    "Keine": "None",
+    "Pro Spiel": "Per game",
+    "Gemeinsam": "Shared",
+    "12 Sekunden": "12 seconds",
+    "10 Favoriten markiert": "10 favourites marked",
+    "10 Stunden gespielt": "10 hours played",
+    "25 Spielstarts": "25 game starts",
+    "5 Stunden in einem Spiel": "5 hours in one game",
+    "Als durchgespielt markiert": "Marked as completed",
+    "Animationen aus": "Animations off",
+    "Animationen ein": "Animations on",
+    "Automatisch einbinden und neu einlesen": "Mount and rescan automatically",
+    "Benutzerdefinierter Emulator": "Custom emulator",
+    "Bestätigen: Gerät und Layout": "Confirm: Device and layout",
+    "Bibliothek konnte nicht aktualisiert werden": "Could not refresh the library",
+    "Bildfilter, VSync und Controller-Reaktion": "Image filtering, VSync and controller response",
+    "Bluetooth nicht verfügbar": "Bluetooth unavailable",
+    "Bluetooth wird aktualisiert …": "Refreshing Bluetooth …",
+    "Bluetooth-Aktion fehlgeschlagen": "Bluetooth action failed",
+    "Bluetooth-Aktion hat zu lange gedauert.": "Bluetooth action timed out.",
+    "Bluetooth-Controller werden gesucht …": "Searching for Bluetooth controllers …",
+    "Bluetooth-Komponente fehlt. NovaPSX bitte erneut installieren.": "Bluetooth component missing. Please reinstall NovaPSX.",
+    "Bluetooth-Suche läuft noch …": "Bluetooth search still running …",
+    "Bluetooth-Werkzeuge sind nicht installiert.": "Bluetooth tools are not installed.",
+    "Controller jetzt in den Bluetooth-Pairing-Modus versetzen": "Put the controller into Bluetooth pairing mode now",
+    "Controller suchen, koppeln und verbinden": "Find, pair and connect controllers",
+    "Controller wurde getrennt. Die bisherige Belegung bleibt erhalten.": "Controller disconnected. Existing mappings are preserved.",
+    "Controller-Erkennung: Gerät hat sich während der Erkennung geändert.": "Controller detection: Device changed during detection.",
+    "Controller-Erkennung: Geräteliste konnte nicht gelesen werden.": "Controller detection: Could not read the device list.",
+    "Controller-Erkennung: Geräteliste nicht verfügbar.": "Controller detection: Device list unavailable.",
+    "Controller-Erkennung: libudev fehlt.": "Controller detection: libudev missing.",
+    "Controller-Erkennung: udev konnte nicht gestartet werden.": "Controller detection: Could not start udev.",
+    "Controller-Latenz: Niedrig": "Controller latency: Low",
+    "Controller-Latenz: Normal": "Controller latency: Normal",
+    "Controller-Zuordnung nicht eindeutig. Bitte andere Controller vorübergehend trennen.": "Ambiguous controller assignment. Temporarily disconnect other controllers.",
+    "Core, Grafik, Latenz und Lautstärke": "Emulator, graphics, latency and volume",
+    "Deine PS1-Bibliothek": "Your PS1 library",
+    "Der aktuelle Stand wird vorher automatisch gesichert.": "The current file is backed up automatically first.",
+    "Der ausgewählte Spielstand existiert nicht mehr.": "The selected save no longer exists.",
+    "Der gewählte Controller ist für RetroArch nicht verfügbar.": "The selected controller is unavailable in RetroArch.",
+    "Die DuckStation-Konfiguration ist unvollständig.": "The DuckStation configuration is incomplete.",
+    "Die RetroArch-Konfiguration ist unvollständig.": "The RetroArch configuration is incomplete.",
+    "Die Systemaktion hat zu lange gedauert.": "The system action timed out.",
+    "Die alte Sicherung ist leer.": "The old backup is empty.",
+    "Diese Achse ist bereits einem Trigger zugewiesen.": "This axis is already assigned to a trigger.",
+    "DuckStation behält seine eigenen physischen Controller-Zuordnungen; die Nova-Zuordnung gilt nur für RetroArch.": "DuckStation retains its own physical controller mappings; Nova assignments apply only to RetroArch.",
+    "Durchgespielt-Markierung entfernt": "Completed mark removed",
+    "Ein Spiel abgeschlossen": "One game completed",
+    "Ein Spiel gestartet": "One game started",
+    "Eine NovaPSX-Spielsitzung läuft bereits.": "A NovaPSX game session is already running.",
+    "Eine unerkannte Datei darf keine PS1 Memory Card ersetzen.": "An unrecognised file cannot replace a PS1 Memory Card.",
+    "Emulator-Cleanup fehlgeschlagen": "Emulator cleanup failed",
+    "Emulator-Prozesse konnten nicht vollständig beendet werden.": "Could not terminate all emulator processes.",
+    "Er wird vorher gesichert und nicht endgültig gelöscht.": "It is backed up first and is not permanently deleted.",
+    "FPS: nicht vom Core protokolliert": "FPS: not reported by the emulator",
+    "Favorit entfernt": "Favourite removed",
+    "Favorit gespeichert": "Favourite saved",
+    "Fehler in der PS1-Sitzung": "PS1 session error",
+    "Fehlstart-Statistik nicht gespeichert": "Failed-start statistics not saved",
+    "Fenstermodus aktiviert": "Windowed mode enabled",
+    "Firmware, Region und Prüfsumme": "Firmware, region and checksum",
+    "Format nicht lesbar": "Unreadable format",
+    "Freier Block": "Free block",
+    "Freier Speicher unbekannt": "Free space unknown",
+    "Für diesen Spielstand ist noch kein Backup vorhanden.": "No backup exists for this save yet.",
+    "Für dieses Spiel wurde kein Handbuch gefunden.": "No manual was found for this game.",
+    "Ganze Datei · gesicherte Version auswählen": "Whole file · Select a backup version",
+    "Ganze Datei · mit vorherigem Backup": "Whole file · Backed up first",
+    "Ganzzahlige Skalierung aus": "Integer scaling off",
+    "Ganzzahlige Skalierung ein": "Integer scaling on",
+    "Handbuch und Screenshots": "Manual and screenshots",
+    "Hardware-Testmodus aus": "Hardware test mode off",
+    "Hardware-Testmodus ein · nach dem Test wieder ausschalten": "Hardware test mode on · Disable again after testing",
+    "Herkunft unbekannt. Nur für die passende Karte bestätigen.": "Origin unknown. Confirm only for the matching card.",
+    "Hier ist kein weiterer Eintrag.": "No further entry here.",
+    "Jahr, Genre, Region und Spieler": "Year, genre, region and players",
+    "Karte nicht lesbar": "Unreadable card",
+    "Karte wählen: Memory Cards und Savestates durchsuchen": "Select card: Browse Memory Cards and savestates",
+    "Kartenkopf: Prüfsumme stimmt nicht.": "Card header: Checksum mismatch.",
+    "Kartenstruktur prüfen": "Check card structure",
+    "Kein Emulator-Befehl konfiguriert.": "No emulator command configured.",
+    "Kein Gerät zugewiesen": "No device assigned",
+    "Kein Spielelaufwerk gefunden": "No game drive found",
+    "Kein gültiges originales PlayStation-BIOS gefunden; PCSX-ReARMed würde auf HLE zurückfallen.": "No valid original PlayStation BIOS found; PCSX-ReARMed would fall back to HLE.",
+    "Kein unterstützter PS1-Core wurde gefunden.": "No supported PS1 emulator core found.",
+    "Keine Datei ausgewählt": "No file selected",
+    "Keine Karte ausgewählt · Zur Mitte navigieren: KARTE WÄHLEN": "No card selected · Navigate to the centre: SELECT CARD",
+    "Keine PS1-Spiele gefunden": "No PS1 games found",
+    "Keine unterstützte PS1-Karte (128 KiB mit MC-Kennung).": "Unsupported PS1 card (requires 128 KiB with MC signature).",
+    "Keine weiteren Einträge": "No further entries",
+    "Komplett lokal und ohne Onlinekonto": "Fully local, no online account needed",
+    "Laufwerke werden gesucht …": "Searching for drives …",
+    "Laufwerke werden neu eingelesen …": "Rescanning drives …",
+    "Laufwerkserkennung fehlgeschlagen": "Drive detection failed",
+    "Layout aktiv": "Layout active",
+    "Layout fehlt": "Layout missing",
+    "Leere Karte": "Empty card",
+    "Live-Anzeige für Buttons, Sticks und D-Pad": "Live display of buttons, sticks and D-pad",
+    "Memory Card öffnen": "Open Memory Card",
+    "Menü-Aktualisierung fehlgeschlagen": "Menu refresh failed",
+    "Menü-Musik nicht verfügbar": "Menu music unavailable",
+    "Menü-Rückkehr fehlgeschlagen": "Return to menu failed",
+    "Menümusik aus": "Menu music off",
+    "Menümusik ein": "Menu music on",
+    "Nach dem Koppeln: Zurück → Spieler wählen → Layout einrichten": "After pairing: Back → Select player → Configure layout",
+    "Nach letzter Taste automatisch gespeichert · Escape: abbrechen": "Saved automatically after the last button · Escape: cancel",
+    "Neustart oder sicher herunterfahren": "Restart or shut down safely",
+    "Noch kein Spiel gestartet": "No games started yet",
+    "Normal starten": "Start normally",
+    "Nova Safe Mode aktiviert": "Nova Safe Mode enabled",
+    "Nova Safe Mode deaktiviert": "Nova Safe Mode disabled",
+    "NovaPSX unterstützt Spieler 1 bis 4.": "NovaPSX supports players 1 to 4.",
+    "PCSX-ReARMed führt Memory Card 1 immer pro Spiel.": "PCSX-ReARMed always uses a per-game Memory Card 1.",
+    "PCSX-ReARMed kann Memory Card 2 nur gemeinsam für alle Spiele führen.": "PCSX-ReARMed can only share Memory Card 2 across all games.",
+    "Performance-Cleanup fehlgeschlagen": "Performance cleanup failed",
+    "Performance-Modus aus": "Performance mode off",
+    "Performance-Modus ein": "Performance mode on",
+    "Prüfung beim Öffnen · Kreis: zurück": "Checked when opened · Circle: back",
+    "RetroArch wurde nicht gefunden.": "RetroArch was not found.",
+    "SAFE MODE überschreibt riskante Profilwerte bis er im Game Room deaktiviert wird.": "SAFE MODE overrides risky profile values until disabled in the Game Room.",
+    "Spiel starten und Memory Card verwenden": "Start game and use Memory Card",
+    "Spieler 1: Select + Start beendet das Spiel · Notzugang: Bestätigen 2,5 s halten": "Player 1: Select + Start exits the game · Emergency access: Hold confirm for 2.5 s",
+    "Spieler 1: Zugeordneter Controller ist nicht verbunden.": "Player 1: Assigned controller is disconnected.",
+    "Spielfilter: Glatt": "Game filter: Smooth",
+    "Spielfilter: Scharf": "Game filter: Sharp",
+    "Spielstand hat sich während der Sicherung geändert.": "Save changed while being backed up.",
+    "Spielstände & Backups": "Saves & backups",
+    "Spielvorbereitung fehlgeschlagen": "Game preparation failed",
+    "Spielzeit, Starts und Sitzungen": "Play time, starts and sessions",
+    "Statistik konnte nicht gespeichert werden": "Could not save statistics",
+    "Statistik, System, BIOS, Bibliothek und Erfolge": "Statistics, system, BIOS, library and achievements",
+    "Suche läuft …": "Searching …",
+    "Symbol nicht lesbar": "Unreadable icon",
+    "Systemmenü über Notzugang geöffnet": "System menu opened through emergency access",
+    "Taste, Stick oder Steuerkreuz bewegen": "Press a button or move a stick or D-pad",
+    "Temperatur nicht verfügbar": "Temperature unavailable",
+    "Temperatur, RAM, Speicher und Spannungswarnungen": "Temperature, RAM, storage and voltage warnings",
+    "Unbekannte Systemaktion.": "Unknown system action.",
+    "Unbekannter Block": "Unknown block",
+    "Unbekanntes Bibliotheksfeld": "Unknown library field",
+    "Unbekanntes Bluetooth-Gerät": "Unknown Bluetooth device",
+    "Ungespielt, Favoriten und durchgespielt": "Unplayed, favourites and completed",
+    "Ungültige Bluetooth-Adresse.": "Invalid Bluetooth address.",
+    "Ungültige Katalogstruktur": "Invalid catalogue structure",
+    "Unsicherer Backup-Pfad wurde blockiert.": "Unsafe backup path blocked.",
+    "Unsicherer Speicherpfad wurde blockiert.": "Unsafe save path blocked.",
+    "VSync aus": "VSync off",
+    "VSync ein": "VSync on",
+    "Vollbild aktiviert": "Fullscreen enabled",
+    "Vollbild, Filter, Animationen und Scanlines": "Fullscreen, filtering, animations and scanlines",
+    "Zuerst eine Kartendatei über KARTE WÄHLEN auswählen.": "Select a card file using SELECT CARD first.",
+    "Zuordnung, Prüfsumme und freier Platz": "Identity, checksum and free space",
+    "sudo ist nicht installiert; Systemaktion nicht verfügbar.": "sudo is not installed; system action unavailable.",
+    "Steuerkreuz: Auswahl / Mitte · X: Aktionen · Kreis: zurück": "D-pad: Select / Centre · Cross: Actions · Circle: Back",
+    "Backup / Wiederherstellen betrifft die ganze Datei · Ansicht verändert keine Karte": "Backup / Restore applies to the whole file · Viewing does not change any card",
+    "SSD und Spiele werden gesucht …": "Searching for SSD and games …",
+    "Links/Rechts ändert Werte · Datum wird für „Heute damals“ verwendet": "Left/Right changes values · Date is used for “On this day”",
+    "Bestätigen: Karte anzeigen / Savestate verwalten · Kreis: zurück": "Confirm: View card / Manage savestate · Circle: Back",
+    "Links/Rechts oder Bestätigen ändert den Wert": "Left/Right or Confirm changes the value",
+    "Bestätigen: Ja     Kreis/Escape: Zurück": "Confirm: Yes     Circle/Escape: Back",
+    "Bestätigen: JA     Kreis/Escape: ZURÜCK": "Confirm: YES     Circle/Escape: BACK",
+    "Im Spiel: SELECT+L1/R1 Disc wählen · SELECT+DREIECK Laufwerk öffnen/schließen": "In game: SELECT+L1/R1 selects disc · SELECT+TRIANGLE opens/closes disc tray",
+    "Handbuch: Bestätigen · Links/Rechts blättert · Dateien bleiben auf der SSD": "Manual: Confirm · Left/Right turns pages · Files stay on the SSD",
+    "KREUZ / X": "CROSS / X",
+    "L3 / LINKEN STICK DRÜCKEN": "L3 / PRESS LEFT STICK",
+    "R3 / RECHTEN STICK DRÜCKEN": "R3 / PRESS RIGHT STICK",
+    "Konfiguration kann nicht gespeichert werden: ": "Could not save configuration: ",
+    "Playlist-Namenskollision: Alte Speicherstände bleiben unverändert. Die Zuordnung zu diesem Disc-Set muss vor dem Fortsetzen geprüft werden.": "Playlist name collision: Existing saves are preserved. Identify the card belonging to this disc set before resuming.",
+    "Direkte Disc-Auswahl ist nur mit RetroArch / PCSX-ReARMed verfügbar. Mit diesem Emulator bitte die Playlist starten und im Spiel die Disc wechseln.": "Direct disc selection is available only with RetroArch / PCSX-ReARMed. With this emulator, start the playlist and change the disc in game.",
+    "Direkte Disc-Auswahl ist mit diesem Emulator nicht verfügbar.": "Direct disc selection is unavailable with this emulator.",
+    "Die gewählte Disc gehört nicht zur Playlist.": "The selected disc is not part of the playlist.",
+    "Die bisherige Disc-Memory-Card ist nicht gültig.": "The existing disc Memory Card is invalid.",
+    "Unterschiedliche Disc-Memory-Cards gefunden. Bitte vor dem Playlist-Start die richtige Karte zuordnen.": "Different disc Memory Cards found. Identify the correct card before starting the playlist.",
+    " Block/Blöcke": " block(s)",
+    "Ungültiger Gerätepfad.": "Invalid device path.",
+    "lsblk ist nicht installiert.": "lsblk is not installed.",
+    "udisksctl ist nicht installiert; SSD wurde nicht eingehängt.": "udisksctl is not installed; SSD was not mounted.",
+    " konnte nicht eingebunden werden: ": " could not be mounted: ",
+    "nicht erforderlich": "not required",
+    "Konfiguration kann nicht gelesen werden: ": "Could not read configuration: ",
+    "Gerät unbekannt": "Unknown device",
+    "Ungültige SMART-Daten": "Invalid SMART data",
+    "SMART-Helfer nicht installiert": "SMART helper not installed",
+    "Katalog beschädigt: Statistik/Spielprofile vorläufig nicht verfügbar. Original wird vor Ersatz gesichert.": "Damaged catalogue: Statistics/game profiles temporarily unavailable. Original is backed up before replacement.",
+    "DuckStation wurde nicht gefunden. Bitte scripts/install-duckstation-cachyos.sh ausführen.": "DuckStation was not found. Please run scripts/install-duckstation-cachyos.sh.",
+    " beschädigt; Start abgebrochen. ": " damaged; start cancelled. ",
+    "PERFORMANCE-HINWEIS: native Auflösung / kein Shader / Safe Mode prüfen": "PERFORMANCE NOTE: Check native resolution / no shader / Safe Mode",
+    "Das Handbuch ist nicht verfügbar.": "The manual is unavailable.",
+    "Handbuchseite wurde nicht erzeugt.": "Manual page was not created.",
+    "PDF-Unterstützung fehlt (Paket poppler-utils).": "PDF support missing (poppler-utils package).",
+    "Das PDF-Handbuch konnte nicht gelesen werden: ": "Could not read PDF manual: ",
+    "Handbuchseite konnte nicht gerendert werden: ": "Could not render manual page: ",
+    "PI DROSSELT / UNTERSPANNUNG": "PI THROTTLING / UNDERVOLTAGE",
+    "Laufwerkserkennung fehlgeschlagen: ": "Drive detection failed: ",
+    "Einbinden von ": "Einbinden of ",
+    "Spieldatei fehlt: ": "Game file missing: ",
+    "HEUTE DAMALS: ": "ON THIS DAY: ",
+    "Sitzungsabschluss nach Neustart nicht gespeichert: ": "Could not finish session after restart: ",
+    "Backup beschädigt oder einer anderen Datei zugeordnet.": "Backup damaged or assigned to a different file.",
+    "Backup konnte nicht erstellt werden: ": "Could not create backup: ",
+    "Backup kann nicht geprüft werden: ": "Could not verify backup: ",
+    "Backup hat sich während der Wiederherstellung geändert.": "Backup changed during restoration.",
+    "Backup konnte nicht wiederhergestellt werden: ": "Could not restore backup: ",
+    "Spielstand konnte nicht in den Papierkorb verschoben werden: ": "Could not move save to trash: ",
+    "Alte Kartensicherung ist nicht gültig: ": "Invalid old card backup: ",
+    " PCSX-ReARMed nutzt ersatzweise ein anderes originales PS1-BIOS.": " PCSX-ReARMed is using another original PS1 BIOS as a fallback.",
+    "DuckStation wurde nicht gefunden oder ist nicht ausführbar: ": "DuckStation missing or not executable: ",
+    "Unbekanntes Emulator-Backend: ": "Unknown emulator backend: ",
+    "Konfigurierter PS1-Core wurde nicht gefunden: ": "Configured PS1 emulator core not found: ",
+    "Mitgeliefertes BIOS ist beschädigt: ": "Bundled BIOS damaged: ",
+    "DuckStation-Konfiguration konnte nicht gelesen werden: ": "Could not read DuckStation configuration: ",
+    "DuckStation-Konfiguration konnte nicht gespeichert werden: ": "Could not save DuckStation configuration: ",
+    "DuckStation-Hotkeys konnten nicht gelesen werden: ": "Could not read DuckStation hotkeys: ",
+    "DuckStation-Hotkeys konnten nicht gespeichert werden: ": "Could not save DuckStation hotkeys: ",
+    "Emulator nicht gefunden: ": "Emulator not found: ",
+    "Emulator konnte nicht gestartet werden: ": "Could not start emulator: ",
+    "Spielsitzung konnte nicht vorbereitet werden: ": "Could not prepare game session: ",
+    "Vorhandenes ": "Existing ",
+    " hat eine unerwartete Prüfsumme; es wurde nicht überschrieben.": " has an unexpected checksum; it was not overwritten.",
+    "Zyklische PS1-Wiedergabeliste erkannt: ": "Cyclic PS1 playlist detected: ",
+    "Spieldatei ist leer: ": "Game file empty: ",
+    "Kein unterstütztes PS1-Format: ": "Unsupported PS1 format: ",
+    "Kein passendes ": "No matching ",
+    "-BIOS gefunden (vorhanden: ": "-BIOS found (available: ",
+    "PS1-Datei kann nicht gelesen werden: ": "Could not read PS1 file: ",
+    "Spieldatei kann nicht geprüft werden: ": "Could not check game file: ",
+    "Ungültiger oder unvollständiger CHD-Header: ": "Invalid or incomplete CHD header: ",
+    "Ungültiger oder unvollständiger PBP-Header: ": "Invalid or incomplete PBP header: ",
+    "CUE enthält keine FILE-Spur: ": "CUE has no FILE track: ",
+    "M3U enthält keine Discs: ": "M3U contains no discs: ",
+    "Memory-Card-Schutz: Start abgebrochen. ": "Memory Card protection: Start cancelled. ",
+    "CHD kann nicht gelesen werden: ": "Could not read CHD: ",
+    "PBP kann nicht gelesen werden: ": "Could not read PBP: ",
+    "CUE-Spur fehlt: ": "CUE track missing: ",
+    "Verschachtelte M3U wird nicht unterstützt: ": "Nested M3U unsupported: ",
+    "CUE-Spur ist leer: ": "CUE track empty: ",
+    "CUE-Spur kann nicht geprüft werden: ": "Could not check CUE track: ",
+    "Systemaktion wurde verweigert: ": "System action denied: ",
+    "SEITE ": "PAGE ",
+    " Einträge · ": " entries · ",
+    " insgesamt": " in total",
+    " frei": " free",
+    "WARNUNG · ": "WARNING · ",
+    " belegt · ": " used · ",
+    " · WARNUNG: Kartenstruktur prüfen": " · WARNING: Check card structure",
+    " Einträge · Steuerkreuz zur Mitte: Seitenwechsel": " entries · D-pad to centre: Change page",
+    "Spielprofil gespeichert: ": "Game profile saved: ",
+    "Metadaten gespeichert: ": "Metadata saved: ",
+    " SPIELE": " GAMES",
+    " SPIELER": " PLAYER",
+    " · SAFE MODE AKTIV": " · SAFE MODE ACTIVE",
+    "ANSCHLUSS 1": "PORT 1",
+    " wird gestartet …": " is starting …",
+    " BEREIT": " READY",
+    " Spielelaufwerk(e) erkannt": " game drive(s) detected",
+    "Datei für Kartenansicht ": "File for card view ",
+    " auswählen · Savestates: Dateiverwaltung": " Select · Savestates: File browser",
+    "Menüfilter: ": "Menu filter: ",
+    " wird ausgeführt …": " is running …",
+    "Controller für Spieler ": "Controller for player ",
+    " ist nicht verbunden.": " is disconnected.",
+    "Taste ": "Button ",
+    " wurde bereits zugewiesen. Bitte eine andere Taste drücken.": " is already assigned. Please press another button.",
+    "PlayStation-Layout für Spieler ": "PlayStation layout for player ",
+    " gespeichert": " saved",
+    "BIOS-WARNUNG: ": "BIOS WARNING: ",
+    "). Bitte erneut starten.": "). Please try again.",
+    "Zurück von ": "Returned from ",
+    " DATEIEN": " FILES",
+    "GERÄT FÜR SPIELER 1": "DEVICE FOR PLAYER 1",
+    "GERÄT FÜR SPIELER 2": "DEVICE FOR PLAYER 2",
+    "GERÄT FÜR SPIELER 3": "DEVICE FOR PLAYER 3",
+    "GERÄT FÜR SPIELER 4": "DEVICE FOR PLAYER 4",
+    "LINKS/RECHTS: BLÄTTERN · KREIS/ESCAPE: ZURÜCK": "LINKS/RECHTS: BLÄTTERN · CIRCLE/ESCAPE: BACK",
+    " % FREI": " % FREE",
+    "SMART-WARNUNG · ": "SMART WARNING · ",
+    "Backup von ": "Backup of ",
+    " erstellt · ": " created · ",
+    " wurde wiederhergestellt": " was restored",
+    "Audioausgang: ": "Audio output: ",
+    " Bluetooth-Gerät(e) gefunden": " Bluetooth device(s) found",
+    "verbunden": "connected",
+    " · danach Spieler auswählen und Layout einrichten": " · then select a player and configure the layout",
+    "Spielstart abgebrochen: ": "Game start cancelled: ",
+    "Spielstart abgebrochen: Hintergrundarbeit ist noch aktiv (": "Game start cancelled: Background work is still active (",
+    "Emulator wurde mit Fehlercode ": "Emulator exited with error code ",
+    " beendet.": " exited.",
+    "PS1-Sitzung wurde beendet: ": "PS1 session ended: ",
+    " · ALPHABETISCH": " · ALPHABETICAL",
+    " erkannt": " detected",
+    " GEFUNDEN": " FOUND",
+    " DATEIEN · BACKUP: ": " FILES · BACKUP: ",
+    " · FREI: ": " · FREE: ",
+    " verbunden": " connected",
+    " CONTROLLER VERBUNDEN": " CONTROLLERS CONNECTED",
+    "GERÄT FÜR SPIELER ": "DEVICE FOR PLAYER ",
+    "PLAYSTATION-LAYOUT · SPIELER ": "PLAYSTATION LAYOUT · PLAYER ",
+    "Taste für ": "Button for ",
+    " drücken": " press",
+    "Schritt ": "Step ",
+    " von ": " of ",
+    "SSD: NICHT ERKANNT": "SSD: NOT DETECTED",
+    " Spiele auf ": " games on ",
+    " Laufwerk(en)": " drive(s)",
+    " Spiele in festen Pfaden": " games in fixed directories",
+    " wurde gesichert und in den Papierkorb verschoben": " was backed up and moved to the trash",
+    " gekoppelt und verbunden": " paired and connected",
+    "Controller P%s deaktiviert: Gerät bereits einem Spieler zugeordnet": "Controller P%s deaktiviert: Gerät bereits einem Player zugeordnet",
+    " Nova Safe Mode wurde aktiviert; bitte erneut starten.": " Nova Safe Mode was enabled; please try again.",
+    " Nova Safe Mode wurde aktiviert.": " Nova Safe Mode was enabled.",
+    "Ganze Datei · ": "Whole file · ",
+    " BACKUP(S) · Bestätigen zur Auswahl": " BACKUP(S) · Confirm to select",
+    "SPIELER ": "PLAYER ",
+    "Anschluss ": "Port ",
+    "AKKU ": "BATTERY ",
+    "WIRKLICH ": "CONFIRM ",
+    " Dateien": " files",
+    "Menümusik: ": "Menu music: ",
+    "Menü konnte nicht vollständig wiederhergestellt werden: ": "Could not fully restore the menu: ",
+    " % BELEGT": " % USED",
+    "Menü-Wiederholung: ": "Menu repeat: ",
+    "Kein eindeutig zuordenbarer Spielstand für ": "No uniquely matching save for ",
+    "LIVE-ANALYSE · ": "LIVE ANALYSIS · ",
+    "Spielausgabe: ": "Game output: ",
+    " Statistik nicht gespeichert: ": " Statistics not saved: ",
+    "ACHSE ": "AXIS ",
+    " · GERÄT ": " · DEVICE ",
+    "Spielstand ": "Save ",
+    "Kartenstruktur beschädigt: ": "Damaged card structure: ",
+    ": Verzeichnis ungültig.": ": Invalid directory.",
+    ": Blockkette oder Dateigröße ungültig.": ": Invalid block chain or file size.",
+    ": Spielstand-Symbol nicht lesbar.": ": Unreadable save icon.",
+    ": Nicht zuordenbarer belegter Block.": ": Unidentified allocated block.",
+    "Memory Card nicht lesbar: ": "Unreadable Memory Card: ",
+    "Spielstand": "Save",
+    " · Kartenwarnung": " · Card warning",
+    "BIOS-ORDNER": "BIOS DIRECTORY",
+    "WILLKOMMEN BEI NOVAPSX": "WELCOME TO NOVAPSX",
+    "CONTROLLER EINRICHTEN": "SET UP YOUR CONTROLLER",
+    "PS1-BIOS HINZUFÜGEN": "ADD YOUR PS1 BIOS",
+    "SPIELELAUFWERK VERBINDEN": "CONNECT YOUR GAME DRIVE",
+    "MEMORY CARDS UND SICHERUNGEN": "MEMORY CARDS AND BACKUPS",
+    "BEREIT FÜR DAS NOVA-MENÜ": "READY FOR THE NOVA MENU",
+    "CONTROLLER ÖFFNEN": "OPEN CONTROLLER SETTINGS",
+    "BIOS-STATUS ÖFFNEN": "OPEN BIOS STATUS",
+    "LAUFWERKE NEU EINLESEN": "RESCAN DRIVES",
+    "MEMORY CARDS ÖFFNEN": "OPEN MEMORY CARDS",
+    "AUDIO ÖFFNEN": "OPEN AUDIO SETTINGS",
+    "EINRICHTUNG": "SETUP GUIDE",
+    "Hinweise und erste Schritte erneut öffnen": "Reopen guidance and first steps",
+    "WEITER": "CONTINUE",
+    "ABSCHLIESSEN": "FINISH",
+    "Einrichtung abgeschlossen": "Setup guide completed",
+    "NovaPSX ist eine reine PlayStation-1-Plattform.": "NovaPSX is dedicated to PlayStation 1.",
+    "BIOS, Spiele und private Musik sind nicht enthalten.": "BIOS, games and private music are not included.",
+    "Sprache wählen: Deutsch oder English.": "Choose your language: Deutsch or English.",
+    "Steuerkreuz: Auswahl · X: bestätigen · Kreis: zurück.": "D-pad: select · Cross: confirm · Circle: back.",
+    "USB-Controller zuerst verbinden; Bluetooth danach einrichten.": "Connect a USB controller first; configure Bluetooth afterwards.",
+    "Den gewünschten Controller Spieler 1 zuordnen.": "Assign your preferred controller to Player 1.",
+    "Alle Tasten mit der vorhandenen Zuordnung erfassen.": "Use the existing mapping tool to assign all buttons.",
+    "Ein Gerät darf nicht gleichzeitig Spieler 1 und 2 steuern.": "One device must not control Player 1 and Player 2 together.",
+    "Im Spiel beendet Select + Start die Sitzung.": "In game, Select + Start ends the session.",
+    "Bluetooth-Kopplung und Tastentest stehen im Controller-Menü.": "Pairing and button testing are in the Controller menu.",
+    "Eigene BIOS-Dumps separat hinzufügen; keine Downloads enthalten.": "Add your own BIOS dumps separately; no downloads are included.",
+    "Die BIOS-Seite zeigt den tatsächlich verwendeten Ordner.": "The BIOS page shows the actual directory in use.",
+    "PAL, NTSC-U und NTSC-J werden per Prüfsumme erkannt.": "PAL, NTSC-U and NTSC-J are identified by checksums.",
+    "Ein Dateiname allein beweist kein geeignetes BIOS.": "A filename alone does not prove a suitable BIOS.",
+    "Fehlendes BIOS später ergänzen; Einrichtung darf weitergehen.": "You can continue the guide and add missing BIOS later.",
+    "USB-Laufwerk mit eigenen PS1-Spielen anschließen.": "Connect a USB drive containing your own PS1 games.",
+    "CHD, CUE/BIN, ISO, IMG, PBP und M3U werden unterstützt.": "CHD, CUE/BIN, ISO, IMG, PBP and M3U are supported.",
+    "BIN-Tracks über CUE starten; Multi-Disc über eine Playlist.": "Launch BIN tracks using CUE; multi-disc games using a playlist.",
+    "NovaPSX sucht Laufwerke automatisch; bei Bedarf neu einlesen.": "NovaPSX discovers drives automatically; rescan when needed.",
+    "Ein vorhandenes Laufwerk nicht formatieren.": "Do not format a drive containing your data.",
+    "Memory Cards speichern im Spiel; Savestates sind separat.": "Memory Cards store in-game saves; Savestates are separate.",
+    "Das Memory-Card-Menü zeigt Dateien, Blöcke und Sicherungen.": "The Memory Card menu shows files, blocks and backups.",
+    "Vor Wiederherstellung ein Backup der aktuellen Karte erstellen.": "Back up the current card before restoring a previous copy.",
+    "Ein Backup auf derselben SSD schützt nicht vor SSD-Ausfall.": "A backup on the same SSD does not protect against SSD failure.",
+    "Regelmäßige Timer-Backups werden nicht automatisch eingerichtet.": "Scheduled timer backups are not configured automatically.",
+    "Start öffnet System: Audio, Grafik, Controller und Sprache.": "Start opens System: audio, graphics, controllers and language.",
+    "Cover, Spielprofile und Disc-Auswahl befinden sich im Game Room.": "Covers, game profiles and disc selection are in the Game Room.",
+    "720p und sichere PS1-Standards sind ein guter Ausgangspunkt.": "720p and safe PS1 defaults are a useful starting point.",
+    "Musik und Intro können separat ergänzt werden.": "Music and intro video can be added separately.",
+    "Abschluss bestätigt diese Hinweise, keine Hardwareprüfung.": "Finishing acknowledges this guide; it is not a hardware test.",
+    "BLUETOOTH-CONTROLLER KOPPELN": "PAIR BLUETOOTH CONTROLLER",
+    "Kein USB-Funkadapter erforderlich: Bluetooth im Pi verwenden.": "No USB receiver required: use the Pi Bluetooth adapter.",
+    "Controller in den Pairing-Modus versetzen und suchen.": "Put the controller in pairing mode and search.",
+    "Gerät auswählen, koppeln und danach Spieler 1 zuordnen.": "Select and pair the device, then assign it to player 1.",
+    "Zum ersten Koppeln USB-Kabel oder Tastatur verwenden.": "Use a USB cable or keyboard for the initial pairing.",
+    "Bereits gekoppelte Geräte können erneut verbunden werden.": "Previously paired devices can be reconnected.",
+    "BLUETOOTH ÖFFNEN": "OPEN BLUETOOTH",
+    "WLAN EINRICHTEN": "SET UP WI-FI",
+    "WLAN ist optional; NovaPSX funktioniert auch ohne Netzwerk.": "Wi-Fi is optional; NovaPSX also works offline.",
+    "Zuerst das tatsächliche WLAN-Land auswählen.": "First select your actual Wi-Fi country.",
+    "Netzwerk suchen und Passwort am Bildschirm eingeben.": "Search for a network and enter its password on screen.",
+    "WPA/WPA2-Personal und offene Netzwerke werden unterstützt.": "WPA/WPA2 Personal and open networks are supported.",
+    "LAN kann ohne WLAN-Einrichtung verwendet werden.": "Ethernet can be used without Wi-Fi setup.",
+    "WLAN ÖFFNEN": "OPEN WI-FI",
+    "SSH EINRICHTEN": "SET UP SSH",
+    "SSH ist optional und zunächst ausgeschaltet.": "SSH is optional and initially disabled.",
+    "Eigenes Passwort mit mindestens 12 Zeichen festlegen.": "Set your own password with at least 12 characters.",
+    "Das Passwort zur Bestätigung ein zweites Mal eingeben.": "Enter the password again to confirm it.",
+    "SSH-Zugang: nova-admin; IP-Adresse wird angezeigt.": "SSH login: nova-admin; the IP address is displayed.",
+    "SSH kann im Verbindungsmenü wieder ausgeschaltet werden.": "SSH can be disabled again in the connections menu.",
+    "SSH ÖFFNEN": "OPEN SSH",
+    "VERBINDUNGEN": "CONNECTIONS",
+    "WLAN, SSH und Bluetooth": "Wi-Fi, SSH and Bluetooth",
+    "WLAN-LAND": "WI-FI COUNTRY",
+    "WLAN-PASSWORT": "WI-FI PASSWORD",
+    "SSH-PASSWORT · MINDESTENS 12 ZEICHEN": "SSH PASSWORD · AT LEAST 12 CHARACTERS",
+    "SSH-PASSWORT WIEDERHOLEN": "REPEAT SSH PASSWORD",
+    "PASSWORT SETZEN UND SSH AKTIVIEREN": "SET PASSWORD AND ENABLE SSH",
+    "SSH DEAKTIVIEREN": "DISABLE SSH",
+    "STATUS AKTUALISIEREN": "REFRESH STATUS",
+    "SSH AKTIV": "SSH ENABLED",
+    "SSH AUS": "SSH DISABLED",
+    "Keine IP-Adresse": "No IP address",
+    "Steuerkreuz: Zeichen · X: wählen · OK: übernehmen · Kreis: abbrechen": "D-pad: character · X: select · OK: apply · Circle: cancel",
+    "AKTION LÄUFT …": "ACTION IN PROGRESS …",
+    "Andere Anmeldung erforderlich": "Different authentication required",
+    "Systemeinrichtung aktualisiert": "System setup updated",
+    "Systemeinrichtung nicht erreichbar.": "System setup unavailable.",
+    "Systemeinrichtung fehlgeschlagen.": "System setup failed.",
+    "Ungültige Systemantwort.": "Invalid system response.",
+    "SSH-Passwort muss mindestens 12 Zeichen haben.": "SSH password must contain at least 12 characters.",
+    "Passwörter stimmen nicht überein.": "Passwords do not match.",
+    "Dieses WLAN benötigt eine andere Anmeldung.": "This network requires different authentication.",
+    "Systemaktion fehlgeschlagen oder Zeitlimit erreicht.": "System action failed or timed out.",
+    "Systemaktion fehlgeschlagen. Verbindung und Eingaben prüfen.": "System action failed. Check connection and input.",
+    "Ungültige Eingabe.": "Invalid input.",
+    "WLAN-Land nicht unterstützt.": "Wi-Fi country not supported.",
+    "Ungültiger WLAN-Name.": "Invalid Wi-Fi name.",
+    "WLAN-Passwort muss 8 bis 63 Zeichen lang sein.": "Wi-Fi password must contain 8 to 63 characters.",
+    "WLAN nicht gefunden. Erneut suchen.": "Network not found. Search again.",
+    "WLAN-Sicherheit und Passwort passen nicht zusammen.": "Network security and password do not match.",
+    "WLAN-Verbindung fehlgeschlagen. Passwort und Empfang prüfen.": "Wi-Fi connection failed. Check password and signal.",
+    "Bestehende SSH-Konfiguration verhindert Passwortanmeldung.": "Existing SSH configuration prevents password login.",
+    "Nicht erlaubte Systemaktion.": "System action not allowed.",
+    "Eingabe zu groß.": "Input too large.",
+    "Systemeinrichtung läuft bereits.": "System setup is already running.",
+    "Controller gekoppelt, aber nicht verbunden. Erneut verbinden.": "Controller paired but disconnected. Connect again.",
+    "Intro und Menülogo gehören zum NovaPSX-Design.": "Intro and menu logo are part of the NovaPSX design.",
+    "SPIELEINFOS & JAHRE": "GAME INFO & YEARS",
+    "Automatische Zuordnung und Sortierung": "Automatic matching and sorting",
+    "NACH JAHR": "BY YEAR",
+    "SELECT: SORTIERUNG": "SELECT: SORT ORDER",
+    "SPIELDETAILS": "GAME DETAILS",
+    "Jahr, Cover, Entwickler und Beschreibung": "Year, cover, developer and description",
+    "BEARBEITET": "PROCESSED",
+    "ZUGEORDNET": "MATCHED",
+    "MEHRDEUTIG": "AMBIGUOUS",
+    "OHNE TREFFER": "NO MATCH",
+    "SORTIERUNG": "SORT ORDER",
+    "DATEN UND COVER ERNEUT SUCHEN": "FIND DATA AND COVERS AGAIN",
+    "PS1-Spieldaten geladen": "PS1 game data loaded",
+    "Spieldaten zugeordnet": "Game data matched",
+    "Spieldaten konnten nicht gespeichert werden.": "Game data could not be saved.",
+    "Spieldaten konnten nicht zugeordnet werden.": "Game data could not be matched.",
+    "PS1-Spieldaten nicht verfügbar. Vorhandene Daten bleiben erhalten.": "PS1 game data unavailable. Existing data is retained.",
+    "VERÖFFENTLICHUNG": "RELEASE DATE",
+    "PUBLISHER": "PUBLISHER",
+    "SPIELKENNUNG": "GAME SERIAL",
+    "ZUORDNUNG": "MATCH",
+    "ANGABEN BEARBEITEN": "EDIT DETAILS",
+    "BESCHREIBUNG LESEN": "READ DESCRIPTION",
+    "KEINE BESCHREIBUNG VORHANDEN": "NO DESCRIPTION AVAILABLE",
+    "COVER-AUFTRÄGE": "COVER QUEUE",
+    "SOFTWARE-UPDATE": "SOFTWARE UPDATE",
+    "Version prüfen und installieren": "Check and install versions",
+    "INSTALLIERTE VERSION": "INSTALLED VERSION",
+    "VERFÜGBARE VERSION": "AVAILABLE VERSION",
+    "NACH UPDATES SUCHEN": "CHECK FOR UPDATES",
+    "UPDATE INSTALLIEREN": "INSTALL UPDATE",
+    "Bereit zur Prüfung": "Ready to check",
+    "Prüfung läuft …": "Checking …",
+    "Update wird vorbereitet …": "Preparing update …",
+    "Fehler – Details im Systemprotokoll": "Error – see system log",
+    "Neue Version verfügbar": "New version available",
+    "Keine neuere stabile Version": "No newer stable release",
+    "Update vorbereitet – Neustart": "Update prepared – restarting",
+    "Update momentan nicht möglich": "Update unavailable right now",
+    "Menü startet neu. Spielstände und Einstellungen bleiben erhalten.": "Menu restarts. Saves and settings are retained."
+  },
+  "templates": [
+    {
+      "pattern": "^Laufwerkserkennung\\ fehlgeschlagen:\\ (.*?)$",
+      "parts": [
+        "Drive detection failed: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Einbinden\\ von\\ (.*?)\\ hat\\ zu\\ lange\\ gedauert\\.$",
+      "parts": [
+        "Einbinden of ",
+        {
+          "field": 0
+        },
+        " hat zu lange gedauert."
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^(.*?)\\ konnte\\ nicht\\ eingebunden\\ werden:\\ (.*?)$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " could not be mounted: ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        1
+      ]
+    },
+    {
+      "pattern": "^Spieldatei\\ fehlt:\\ (.*?)$",
+      "parts": [
+        "Game file missing: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Konfiguration\\ kann\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read configuration: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Konfiguration\\ kann\\ nicht\\ gespeichert\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not save configuration: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^HEUTE\\ DAMALS:\\ (.*?)\\ ·\\ (.*?)$",
+      "parts": [
+        "ON THIS DAY: ",
+        {
+          "field": 0
+        },
+        " · ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        1
+      ]
+    },
+    {
+      "pattern": "^Sitzungsabschluss\\ nach\\ Neustart\\ nicht\\ gespeichert:\\ (.*?)$",
+      "parts": [
+        "Could not finish session after restart: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Backup\\ konnte\\ nicht\\ erstellt\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not create backup: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Backup\\ kann\\ nicht\\ geprüft\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not verify backup: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Backup\\ konnte\\ nicht\\ wiederhergestellt\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not restore backup: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Spielstand\\ konnte\\ nicht\\ in\\ den\\ Papierkorb\\ verschoben\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not move save to trash: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Alte\\ Kartensicherung\\ ist\\ nicht\\ gültig:\\ (.*?)$",
+      "parts": [
+        "Invalid old card backup: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^DuckStation\\ wurde\\ nicht\\ gefunden\\ oder\\ ist\\ nicht\\ ausführbar:\\ (.*?)$",
+      "parts": [
+        "DuckStation missing or not executable: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Unbekanntes\\ Emulator\\-Backend:\\ (.*?)$",
+      "parts": [
+        "Unknown emulator backend: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Konfigurierter\\ PS1\\-Core\\ wurde\\ nicht\\ gefunden:\\ (.*?)$",
+      "parts": [
+        "Configured PS1 emulator core not found: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Mitgeliefertes\\ BIOS\\ ist\\ beschädigt:\\ (.*?)$",
+      "parts": [
+        "Bundled BIOS damaged: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^DuckStation\\-Konfiguration\\ konnte\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read DuckStation configuration: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^DuckStation\\-Konfiguration\\ konnte\\ nicht\\ gespeichert\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not save DuckStation configuration: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^DuckStation\\-Hotkeys\\ konnten\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read DuckStation hotkeys: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^DuckStation\\-Hotkeys\\ konnten\\ nicht\\ gespeichert\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not save DuckStation hotkeys: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Emulator\\ nicht\\ gefunden:\\ (.*?)$",
+      "parts": [
+        "Emulator not found: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Emulator\\ konnte\\ nicht\\ gestartet\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not start emulator: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Spielsitzung\\ konnte\\ nicht\\ vorbereitet\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not prepare game session: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Vorhandenes\\ (.*?)\\ hat\\ eine\\ unerwartete\\ Prüfsumme;\\ es\\ wurde\\ nicht\\ überschrieben\\.$",
+      "parts": [
+        "Existing ",
+        {
+          "field": 0
+        },
+        " has an unexpected checksum; it was not overwritten."
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Zyklische\\ PS1\\-Wiedergabeliste\\ erkannt:\\ (.*?)$",
+      "parts": [
+        "Cyclic PS1 playlist detected: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Spieldatei\\ ist\\ leer:\\ (.*?)$",
+      "parts": [
+        "Game file empty: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Kein\\ unterstütztes\\ PS1\\-Format:\\ (.*?)$",
+      "parts": [
+        "Unsupported PS1 format: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Kein\\ passendes\\ (.*?)\\-BIOS\\ gefunden\\ \\(vorhanden:\\ (.*?)\\)\\.$",
+      "parts": [
+        "No matching ",
+        {
+          "field": 0
+        },
+        "-BIOS found (available: ",
+        {
+          "field": 1
+        },
+        ")."
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^PS1\\-Datei\\ kann\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read PS1 file: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Spieldatei\\ kann\\ nicht\\ geprüft\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not check game file: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Ungültiger\\ oder\\ unvollständiger\\ CHD\\-Header:\\ (.*?)$",
+      "parts": [
+        "Invalid or incomplete CHD header: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Ungültiger\\ oder\\ unvollständiger\\ PBP\\-Header:\\ (.*?)$",
+      "parts": [
+        "Invalid or incomplete PBP header: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^CUE\\ enthält\\ keine\\ FILE\\-Spur:\\ (.*?)$",
+      "parts": [
+        "CUE has no FILE track: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^M3U\\ enthält\\ keine\\ Discs:\\ (.*?)$",
+      "parts": [
+        "M3U contains no discs: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Memory\\-Card\\-Schutz:\\ Start\\ abgebrochen\\.\\ (.*?)$",
+      "parts": [
+        "Memory Card protection: Start cancelled. ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^CHD\\ kann\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read CHD: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^PBP\\ kann\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read PBP: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^CUE\\-Spur\\ fehlt:\\ (.*?)$",
+      "parts": [
+        "CUE track missing: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Verschachtelte\\ M3U\\ wird\\ nicht\\ unterstützt:\\ (.*?)$",
+      "parts": [
+        "Nested M3U unsupported: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^CUE\\-Spur\\ ist\\ leer:\\ (.*?)$",
+      "parts": [
+        "CUE track empty: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^CUE\\-Spur\\ kann\\ nicht\\ geprüft\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not check CUE track: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Memory\\ Card\\ (.*?)\\ beschädigt;\\ Start\\ abgebrochen\\.\\ (.*?)$",
+      "parts": [
+        "Memory Card ",
+        {
+          "field": 0
+        },
+        " damaged; start cancelled. ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        1
+      ]
+    },
+    {
+      "pattern": "^Systemaktion\\ wurde\\ verweigert:\\ (.*?)$",
+      "parts": [
+        "System action denied: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^SEITE\\ (.*?)\\ /\\ (.*?)$",
+      "parts": [
+        "PAGE ",
+        {
+          "field": 0
+        },
+        " / ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Einträge\\ ·\\ (.*?)\\ insgesamt$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " entries · ",
+        {
+          "field": 1
+        },
+        " in total"
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ belegt\\ ·\\ (.*?)\\ frei$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " used · ",
+        {
+          "field": 1
+        },
+        " free"
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Einträge\\ ·\\ Steuerkreuz\\ zur\\ Mitte:\\ Seitenwechsel$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " entries · D-pad to centre: Change page"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Spielprofil\\ gespeichert:\\ (.*?)\\ =\\ (.*?)$",
+      "parts": [
+        "Game profile saved: ",
+        {
+          "field": 0
+        },
+        " = ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^Metadaten\\ gespeichert:\\ (.*?)\\ =\\ (.*?)$",
+      "parts": [
+        "Metadata saved: ",
+        {
+          "field": 0
+        },
+        " = ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ SPIELE$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " GAMES"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ ·\\ (.*?)\\ ·\\ (.*?)\\ ·\\ (.*?)\\ SPIELER$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " · ",
+        {
+          "field": 1
+        },
+        " · ",
+        {
+          "field": 2
+        },
+        " · ",
+        {
+          "field": 3
+        },
+        " PLAYER"
+      ],
+      "translate_fields": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "pattern": "^(.*?)/(.*?)\\ BEREIT(.*?)$",
+      "parts": [
+        {
+          "field": 0
+        },
+        "/",
+        {
+          "field": 1
+        },
+        " READY",
+        {
+          "field": 2
+        }
+      ],
+      "translate_fields": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Spielelaufwerk\\(e\\)\\ erkannt$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " game drive(s) detected"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Datei\\ für\\ Kartenansicht\\ (.*?)\\ auswählen\\ ·\\ Savestates:\\ Dateiverwaltung$",
+      "parts": [
+        "File for card view ",
+        {
+          "field": 0
+        },
+        " Select · Savestates: File browser"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ wird\\ ausgeführt\\ …$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " is running …"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Controller\\ für\\ Spieler\\ (.*?)\\ ist\\ nicht\\ verbunden\\.$",
+      "parts": [
+        "Controller for player ",
+        {
+          "field": 0
+        },
+        " is disconnected."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Taste\\ (.*?)\\ wurde\\ bereits\\ zugewiesen\\.\\ Bitte\\ eine\\ andere\\ Taste\\ drücken\\.$",
+      "parts": [
+        "Button ",
+        {
+          "field": 0
+        },
+        " is already assigned. Please press another button."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^PlayStation\\-Layout\\ für\\ Spieler\\ (.*?)\\ gespeichert$",
+      "parts": [
+        "PlayStation layout for player ",
+        {
+          "field": 0
+        },
+        " saved"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^BIOS\\-WARNUNG:\\ (.*?)$",
+      "parts": [
+        "BIOS WARNING: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ wird\\ gestartet\\ …$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " is starting …"
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Zurück\\ von\\ (.*?)$",
+      "parts": [
+        "Returned from ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^\\ ·\\ (.*?)\\ DATEIEN$",
+      "parts": [
+        " · ",
+        {
+          "field": 0
+        },
+        " FILES"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^\\ ·\\ MIN\\.\\ (.*?)\\ %\\ FREI$",
+      "parts": [
+        " · MIN. ",
+        {
+          "field": 0
+        },
+        " % FREE"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^SMART\\-WARNUNG\\ ·\\ (.*?)$",
+      "parts": [
+        "SMART WARNING · ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Backup\\ von\\ (.*?)\\ erstellt\\ ·\\ (.*?)$",
+      "parts": [
+        "Backup of ",
+        {
+          "field": 0
+        },
+        " created · ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ wurde\\ wiederhergestellt$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " was restored"
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Audioausgang:\\ (.*?)$",
+      "parts": [
+        "Audio output: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Bluetooth\\-Gerät\\(e\\)\\ gefunden$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " Bluetooth device(s) found"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Spielstart\\ abgebrochen:\\ (.*?)$",
+      "parts": [
+        "Game start cancelled: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Emulator\\ wurde\\ mit\\ Fehlercode\\ (.*?)\\ beendet\\.$",
+      "parts": [
+        "Emulator exited with error code ",
+        {
+          "field": 0
+        },
+        " exited."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^PS1\\-Sitzung\\ wurde\\ beendet:\\ (.*?)$",
+      "parts": [
+        "PS1 session ended: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ erkannt$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " detected"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ GEFUNDEN$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " FOUND"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ DATEIEN\\ ·\\ BACKUP:\\ (.*?)\\ ·\\ FREI:\\ (.*?)$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " FILES · BACKUP: ",
+        {
+          "field": 1
+        },
+        " · FREE: ",
+        {
+          "field": 2
+        }
+      ],
+      "translate_fields": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ verbunden$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " connected"
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^(.*?)\\ CONTROLLER\\ VERBUNDEN$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " CONTROLLERS CONNECTED"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^GERÄT\\ FÜR\\ SPIELER\\ (.*?)$",
+      "parts": [
+        "DEVICE FOR PLAYER ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^PLAYSTATION\\-LAYOUT\\ ·\\ SPIELER\\ (.*?)$",
+      "parts": [
+        "PLAYSTATION LAYOUT · PLAYER ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Taste\\ für\\ (.*?)\\ drücken$",
+      "parts": [
+        "Button for ",
+        {
+          "field": 0
+        },
+        " press"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Schritt\\ (.*?)\\ von\\ (.*?)$",
+      "parts": [
+        "Step ",
+        {
+          "field": 0
+        },
+        " of ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Spiele\\ auf\\ (.*?)\\ Laufwerk\\(en\\)$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " games on ",
+        {
+          "field": 1
+        },
+        " drive(s)"
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ Spiele\\ in\\ festen\\ Pfaden$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " games in fixed directories"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ wurde\\ gesichert\\ und\\ in\\ den\\ Papierkorb\\ verschoben$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " was backed up and moved to the trash"
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^(.*?)\\ gekoppelt\\ und\\ verbunden$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " paired and connected"
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^(.*?)\\ BACKUP\\(S\\)\\ ·\\ Bestätigen\\ zur\\ Auswahl$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " BACKUP(S) · Confirm to select"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^SPIELER\\ (.*?)$",
+      "parts": [
+        "PLAYER ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Anschluss\\ (.*?)\\ ·\\ GUID\\ (.*?)$",
+      "parts": [
+        "Port ",
+        {
+          "field": 0
+        },
+        " · GUID ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^AKKU\\ (.*?)\\ %$",
+      "parts": [
+        "BATTERY ",
+        {
+          "field": 0
+        },
+        " %"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^WIRKLICH\\ (.*?)\\?$",
+      "parts": [
+        "CONFIRM ",
+        {
+          "field": 0
+        },
+        "?"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^\\ ·\\ (.*?)\\ Dateien$",
+      "parts": [
+        " · ",
+        {
+          "field": 0
+        },
+        " files"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Menümusik:\\ (.*?)\\ %$",
+      "parts": [
+        "Menu music: ",
+        {
+          "field": 0
+        },
+        " %"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Menü\\ konnte\\ nicht\\ vollständig\\ wiederhergestellt\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not fully restore the menu: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^(.*?)\\ %\\ BELEGT$",
+      "parts": [
+        {
+          "field": 0
+        },
+        " % USED"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Menü\\-Wiederholung:\\ (.*?)\\ ms$",
+      "parts": [
+        "Menu repeat: ",
+        {
+          "field": 0
+        },
+        " ms"
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Kein\\ eindeutig\\ zuordenbarer\\ Spielstand\\ für\\ (.*?)$",
+      "parts": [
+        "No uniquely matching save for ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": []
+    },
+    {
+      "pattern": "^Spielausgabe:\\ (.*?)×(.*?)\\ /\\ PAL\\ 50\\ ·\\ NTSC\\ 60\\ Hz$",
+      "parts": [
+        "Game output: ",
+        {
+          "field": 0
+        },
+        "×",
+        {
+          "field": 1
+        },
+        " / PAL 50 · NTSC 60 Hz"
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^\\ Statistik\\ nicht\\ gespeichert:\\ (.*?)$",
+      "parts": [
+        " Statistics not saved: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^ACHSE\\ (.*?):\\ (.*?)$",
+      "parts": [
+        "AXIS ",
+        {
+          "field": 0
+        },
+        ": ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^BUTTON\\ (.*?)\\ ·\\ GERÄT\\ (.*?)$",
+      "parts": [
+        "BUTTON ",
+        {
+          "field": 0
+        },
+        " · DEVICE ",
+        {
+          "field": 1
+        }
+      ],
+      "translate_fields": [
+        0,
+        1
+      ]
+    },
+    {
+      "pattern": "^Das\\ PDF\\-Handbuch\\ konnte\\ nicht\\ gelesen\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not read PDF manual: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Handbuchseite\\ konnte\\ nicht\\ gerendert\\ werden:\\ (.*?)$",
+      "parts": [
+        "Could not render manual page: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Spielstand\\ (.*?)$",
+      "parts": [
+        "Save ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Block\\ (.*?):\\ Verzeichnis\\ ungültig\\.$",
+      "parts": [
+        "Block ",
+        {
+          "field": 0
+        },
+        ": Invalid directory."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Block\\ (.*?):\\ Blockkette\\ oder\\ Dateigröße\\ ungültig\\.$",
+      "parts": [
+        "Block ",
+        {
+          "field": 0
+        },
+        ": Invalid block chain or file size."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Block\\ (.*?):\\ Spielstand\\-Symbol\\ nicht\\ lesbar\\.$",
+      "parts": [
+        "Block ",
+        {
+          "field": 0
+        },
+        ": Unreadable save icon."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Block\\ (.*?):\\ Nicht\\ zuordenbarer\\ belegter\\ Block\\.$",
+      "parts": [
+        "Block ",
+        {
+          "field": 0
+        },
+        ": Unidentified allocated block."
+      ],
+      "translate_fields": [
+        0
+      ]
+    },
+    {
+      "pattern": "^Memory\\ Card\\ nicht\\ lesbar:\\ (.*?)$",
+      "parts": [
+        "Unreadable Memory Card: ",
+        {
+          "field": 0
+        }
+      ],
+      "translate_fields": [
+        0
+      ]
+    }
+  ],
+  "ALLE SPIELE ABGLEICHEN": "MATCH ALL GAMES",
+  "Alle Spiele werden auf dem Laufwerk gesucht …": "Searching the drive for all games …",
+  "Spielsuche fehlgeschlagen. Vorhandene Daten bleiben erhalten.": "Game scan failed. Existing information is preserved.",
+  "Online-Abgleich gestartet. Uneindeutige Spiele bleiben offen.": "Online matching started. Ambiguous games remain unresolved.",
+  "SPIEL FORTSETZEN": "RESUME GAME",
+  "LETZTE SITZUNG FORTSETZEN": "RESUME LAST SESSION",
+  "SCHNELLSPEICHERSTAND LADEN": "LOAD QUICK SAVE",
+  "VORHERIGE SITZUNG LADEN": "LOAD PREVIOUS SESSION",
+  "NORMAL STARTEN": "START NORMALLY",
+  "SCHNELLSPEICHERN (PCSX)": "QUICK SAVES (PCSX)",
+  "SCHNELLSPEICHER-WARNUNG": "QUICK SAVE WARNING",
+  "SELECT+QUADRAT: speichern · SELECT+KREIS: laden": "SELECT+SQUARE: save · SELECT+CIRCLE: load",
+  "Startart wählen": "Choose how to start",
+  "Sitzung laden oder Memory Card verwenden": "Load a session or use Memory Card",
+  "SPIELSTART-INTRO": "GAME START INTRO",
+  "Spielstart-Intro ein": "Game start intro on",
+  "Spielstart-Intro aus": "Game start intro off"
+}

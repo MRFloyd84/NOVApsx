@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+"""Standalone root helper: fixed actions, no shell, bounded stdin, no secret logs."""
+import fcntl
+import ipaddress
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import subprocess
+import sys
+import tempfile
+import uuid
+
+PROFILES = Path('/etc/NetworkManager/system-connections')
+SSH_CONFIG = Path('/etc/ssh/sshd_config.d/00-novapsx-admin.conf')
+COUNTRIES = {'DE','AT','CH','NL','BE','FR','GB','IE','ES','IT','PT','DK','SE','NO','FI','PL','CZ','US','CA','AU','NZ','JP'}
+ADMIN = 'nova-admin'
+ENV = dict(os.environ, LC_ALL='C', PATH='/usr/sbin:/usr/bin:/sbin:/bin')
+
+
+def run(command, *, input_text=None, timeout=30, check=True):
+    try:
+        result = subprocess.run(command, input=input_text, text=True, capture_output=True,
+                                timeout=timeout, env=ENV)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError('Systemaktion fehlgeschlagen oder Zeitlimit erreicht.') from exc
+    if check and result.returncode:
+        raise RuntimeError('Systemaktion fehlgeschlagen. Verbindung und Eingaben prüfen.')
+    return result
+
+
+def string(value, maximum=128):
+    if not isinstance(value, str) or len(value) > maximum or any(ord(c)<32 or ord(c)==127 for c in value):
+        raise RuntimeError('Ungültige Eingabe.')
+    return value
+
+
+def escape(value):
+    return value.replace('\\', '\\\\').replace(' ', '\\s')
+
+
+def split_fields(line):
+    fields=[]; part=''; escaped=False
+    for c in line:
+        if escaped: part+=c; escaped=False
+        elif c=='\\': escaped=True
+        elif c==':': fields.append(part);part=''
+        else:part+=c
+    fields.append(part)
+    return fields
+
+
+def scan():
+    run(['nmcli','radio','wifi','on'])
+    output = run(['nmcli','-t','-f','SSID,SIGNAL,SECURITY','device','wifi','list','--rescan','yes'], timeout=25).stdout
+    networks={}
+    for line in output.splitlines():
+        parts=split_fields(line)
+        if len(parts)!=3 or not parts[0]:continue
+        ssid,signal,security=parts
+        if not signal.isdigit():continue
+        # Personal WPA/WPA2 and open networks; no pretend enterprise support.
+        supported = security in {'', '--'} or (('WPA2' in security or 'WPA1' in security or security=='WPA') and '802.1X' not in security)
+        item={'ssid':ssid,'signal':int(signal),'security':security,'supported':supported}
+        if ssid not in networks or networks[ssid]['signal']<int(signal):networks[ssid]=item
+    return sorted(networks.values(),key=lambda n:-n['signal'])[:100]
+
+
+def country(code):
+    if code not in COUNTRIES:raise RuntimeError('WLAN-Land nicht unterstützt.')
+    run(['iw','reg','set',code],timeout=10)
+    atomic_write(Path('/etc/modprobe.d/novapsx-wifi-country.conf'),f'options cfg80211 ieee80211_regdom={code}\n')
+    run(['rfkill','unblock','wifi'])
+
+
+def profile_text(ssid, password, identifier):
+    ssid=string(ssid,32)
+    if not ssid or len(ssid.encode('utf-8'))>32:raise RuntimeError('Ungültiger WLAN-Name.')
+    password=string(password,64)
+    if password and not (8<=len(password)<=63 or (len(password)==64 and re.fullmatch('[0-9a-fA-F]{64}',password))):
+        raise RuntimeError('WLAN-Passwort muss 8 bis 63 Zeichen lang sein.')
+    value=(f'[connection]\nid=NovaPSX-{identifier}\nuuid={identifier}\ntype=wifi\nautoconnect=true\n\n'
+           f'[wifi]\nmode=infrastructure\nssid={escape(ssid)}\n\n')
+    if password:value+=f'[wifi-security]\nkey-mgmt=wpa-psk\npsk={escape(password)}\n\n'
+    return value+'[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n'
+
+
+def atomic_write(path, value):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as file:
+        temp=Path(file.name)
+        try:
+            os.fchmod(file.fileno(),0o600)
+            file.write(value.encode());file.flush();os.fsync(file.fileno())
+            os.replace(temp,path)
+        finally:temp.unlink(missing_ok=True)
+
+
+def wifi_connect(values):
+    code=values.get('country'); ssid=values.get('ssid'); password=values.get('password')
+    identifier=str(uuid.uuid4())
+    value=profile_text(ssid,password,identifier)  # Reject malformed input before any action.
+    country(code)
+    current=next((n for n in scan() if n['ssid']==ssid),None)
+    if current is None:raise RuntimeError('WLAN nicht gefunden. Erneut suchen.')
+    if not current['supported']:raise RuntimeError('Dieses WLAN benötigt eine andere Anmeldung.')
+    if (current['security'] not in {'','--'}) != bool(password):
+        raise RuntimeError('WLAN-Sicherheit und Passwort passen nicht zusammen.')
+    path=PROFILES/f'novapsx-{identifier}.nmconnection'
+    atomic_write(path,value)
+    try:
+        run(['nmcli','connection','load',str(path)])
+        run(['nmcli','--wait','40','connection','up','uuid',identifier],timeout=50)
+    except RuntimeError:
+        run(['nmcli','connection','delete','uuid',identifier],check=False)
+        path.unlink(missing_ok=True)
+        raise RuntimeError('WLAN-Verbindung fehlgeschlagen. Passwort und Empfang prüfen.') from None
+    return status()
+
+
+def status():
+    raw=run(['ip','-j','address','show'],timeout=8).stdout
+    addresses=[]
+    for interface in json.loads(raw):
+        for info in interface.get('addr_info',[]):
+            if info.get('scope')=='global':
+                address=str(ipaddress.ip_address(info['local']))
+                if address not in addresses:addresses.append(address)
+    active=run(['systemctl','is-active','ssh.service'],check=False,timeout=8).returncode==0
+    if not active:active=run(['systemctl','is-active','ssh.socket'],check=False,timeout=8).returncode==0
+    return {'addresses':addresses,'ssh':active,'user':ADMIN}
+
+
+def ssh_enable(password):
+    password=string(password)
+    if len(password)<12:raise RuntimeError('SSH-Passwort muss mindestens 12 Zeichen haben.')
+    try:pwd.getpwnam(ADMIN)
+    except KeyError:run(['useradd','--create-home','--shell','/bin/bash',ADMIN])
+    run(['usermod','-a','-G','sudo',ADMIN])
+    # chpasswd receives the secret only on stdin; never include it in exception output.
+    run(['chpasswd'],input_text=ADMIN+':'+password+'\n',timeout=10)
+    run(['ssh-keygen','-A'],timeout=15)
+    previous=SSH_CONFIG.read_bytes() if SSH_CONFIG.exists() else None
+    text=('PermitRootLogin no\nPermitEmptyPasswords no\nMatch User nova-admin\n'
+          '    PasswordAuthentication yes\n    KbdInteractiveAuthentication no\nMatch all\n')
+    atomic_write(SSH_CONFIG,text)
+    try:
+        run(['/usr/sbin/sshd','-t'])
+        effective=run(['/usr/sbin/sshd','-T','-C','user=nova-admin,host=localhost,addr=127.0.0.1']).stdout
+        if 'passwordauthentication yes' not in effective.splitlines():
+            raise RuntimeError('Bestehende SSH-Konfiguration verhindert Passwortanmeldung.')
+    except RuntimeError:
+        if previous is None:SSH_CONFIG.unlink(missing_ok=True)
+        else:atomic_write(SSH_CONFIG,previous.decode())
+        raise
+    run(['systemctl','enable','--now','ssh.service'])
+    run(['systemctl','reload','ssh.service'])
+    return status()
+
+
+def main(args):
+    actions={'status','wifi-scan','wifi-country','wifi-connect','ssh-enable','ssh-disable'}
+    if len(args)!=1 or args[0] not in actions:raise RuntimeError('Nicht erlaubte Systemaktion.')
+    payload=sys.stdin.read(8193)
+    if len(payload)>8192:raise RuntimeError('Eingabe zu groß.')
+    try:values=json.loads(payload)
+    except ValueError:raise RuntimeError('Ungültige Eingabe.') from None
+    if not isinstance(values,dict):raise RuntimeError('Ungültige Eingabe.')
+    with open('/run/novapsx-connectivity.lock','a') as lock:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise RuntimeError('Systemeinrichtung läuft bereits.') from None
+        action=args[0]
+        if action=='status':result=status()
+        elif action=='wifi-country':country(values.get('country'));result={'networks':scan()}
+        elif action=='wifi-scan':result={'networks':scan()}
+        elif action=='wifi-connect':result=wifi_connect(values)
+        elif action=='ssh-enable':result=ssh_enable(values.get('password'))
+        else:
+            run(['systemctl','disable','--now','ssh.socket'],check=False)
+            run(['systemctl','mask','ssh.socket'])
+            run(['systemctl','disable','--now','ssh.service']);result=status()
+        print(json.dumps(result))
+
+
+if __name__=='__main__':
+    try:main(sys.argv[1:])
+    except (RuntimeError,OSError,ValueError,TypeError):
+        # Whitelisted user-facing errors only, no raw OS/subprocess details.
+        error=sys.exc_info()[1]
+        message=str(error) if isinstance(error,RuntimeError) else 'Systemeinrichtung fehlgeschlagen.'
+        print(json.dumps({'error':message}));sys.exit(1)

@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: GPL-3.0-only
+novapsx ALL=(root) NOPASSWD: /usr/local/sbin/novapsx-performance start, /usr/local/sbin/novapsx-performance stop

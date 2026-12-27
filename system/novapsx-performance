@@ -1,0 +1,43 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+set -eu
+
+state_file=/run/novapsx-performance-governors
+
+case "${1:-}" in
+    start)
+        if [ ! -s "$state_file" ]; then
+            : > "$state_file"
+            capture_governors=1
+        else
+            capture_governors=0
+        fi
+        for governor_file in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do
+            [ -f "$governor_file" ] || continue
+            current="$(cat "$governor_file")"
+            if [ "$capture_governors" -eq 1 ]; then
+                printf '%s\t%s\n' "$governor_file" "$current" >> "$state_file"
+            fi
+            available="$(cat "${governor_file%/*}/scaling_available_governors" 2>/dev/null || true)"
+            case " $available " in
+                *" performance "*) printf '%s\n' performance > "$governor_file" ;;
+            esac
+        done
+        ;;
+    stop)
+        if [ -f "$state_file" ]; then
+            while IFS="$(printf '\t')" read -r governor_file governor; do
+                case "$governor_file" in
+                    /sys/devices/system/cpu/cpufreq/policy*/scaling_governor)
+                        [ -f "$governor_file" ] && printf '%s\n' "$governor" > "$governor_file"
+                        ;;
+                esac
+            done < "$state_file"
+            rm -f "$state_file"
+        fi
+        ;;
+    *)
+        echo "Aufruf: novapsx-performance start|stop" >&2
+        exit 2
+        ;;
+esac

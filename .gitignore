@@ -1,0 +1,32 @@
+# Local Python/test files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Private firmware, optional media and packaged private builds
+/private/
+/media/
+*.zip
+
+# User data and game images
+saves/
+states/
+backups/
+logs/
+*.srm
+*.mcd
+*.mcr
+*.state*
+*.sav
+*.ldci
+*.chd
+*.bin
+*.cue
+*.iso
+*.img
+*.pbp
+*.m3u
+config.local.json
+
+/.updates/

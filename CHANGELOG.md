@@ -1,0 +1,35 @@
+# Changes
+
+## 0.21.23
+
+- Manual GitHub stable-release update screen in Nova Hub, DE/EN.
+- Runtime-only package and SHA-256 verification; explicit install confirmation.
+- Unprivileged staged boot with automatic startup fallback; initial lightweight bootstrap for v0.21.22.
+- No emulator, BIOS, user data or OS changes.
+
+## 0.21.15 public
+
+- Six-page controller-operated German/English first-run guide, with links to existing settings.
+- Existing pre-wizard configurations migrate as already established; mappings and saves retained.
+- Completion persisted atomically; failures stay in the guide. Reopen through Nova Centre or `--setup`.
+- Pinned pi-gen stage preparation with clean source payload, disabled SSH and locked administrative accounts. No IMG built or boot-tested.
+- Installer image mode enables services without attempting to start them during construction.
+- Fourteen new tests for setup, migration, completion failures and image preparation; 286 total passed locally.
+
+## 0.21.14 public
+
+- Public source package excludes firmware, games and private media.
+- Optional bundled-BIOS staging disabled in public defaults; user BIOS and mappings preserved.
+- BIOS tests use generated synthetic fixtures and retain actual checksum, region and overwrite checks.
+- BIOS information and CLI diagnostics inspect region-specific checksum-recognised files rather than requiring the previous private SCPH-1001 asset. UI results cached for five seconds.
+- GPL-3.0-only license, English documentation, contribution templates and GitHub Actions workflow added.
+- Public-source release guard rejects firmware/game/save/private-media artifacts.
+
+## 0.21.13
+
+- Persistent German/English menu selection.
+- Collision-resistant generated playlist names with verified legacy-name reuse.
+- PCSX-ReARMed direct disc selection through complete playlist and disc-index state.
+- Conservative adoption of legacy per-disc Memory Cards.
+
+Earlier work hardened PS1 launch/exit, controller assignment, saves, multi-disc lifecycle and performance management. See tests for executable coverage; this changelog does not claim complete hardware certification.
