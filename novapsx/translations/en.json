@@ -737,7 +737,16 @@
     "Links/Rechts: Seite · Kreis: zurück": "Left/Right: page · Circle: back",
     "KEIN ARCHIV GEFUNDEN": "NO ARCHIVE FOUND",
     "TEILPRÜFUNG": "PARTIAL SCAN",
-    "NOVA-DIENST": "NOVA SERVICE"
+    "NOVA-DIENST": "NOVA SERVICE",
+    "AUTO": "AUTO",
+    "MANUELL": "MANUAL",
+    "IN ERPROBUNG": "IN TESTING",
+    "STABIL": "STABLE",
+    "PROBLEMATISCH": "PROBLEMATIC",
+    "AUTOMATISCHE BEWERTUNG": "AUTOMATIC RATING",
+    "BEWERTUNGSMODUS": "RATING MODE",
+    "X: Status wechseln": "X: change status",
+    "SITZUNGEN": "SESSIONS"
   },
   "templates": [
     {

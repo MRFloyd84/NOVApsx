@@ -1,5 +1,12 @@
 # Changes
 
+## 0.22.1
+
+- Automatic per-game compatibility assessment from retained completed sessions, with retroactive evaluation and separate manual observations.
+- Two successful sessions and 15 minutes qualify as working; five and 60 minutes as stable. Short launches, interrupted sessions and missing metrics never count as confirmed gameplay.
+- Recent launch/exit/menu failures and repeated recorded warnings are flagged; PAL and low native FPS are not misclassified.
+- The Game Room displays the assessment and its source; manual status can be switched back to Auto. Known differing launch profiles are evaluated separately.
+
 ## 0.22.0
 
 - Per-game compatibility status, issue categories and keyboard notes; controller-operated graphics presets with confirmation.

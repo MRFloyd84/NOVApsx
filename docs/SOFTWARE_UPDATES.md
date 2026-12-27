@@ -15,6 +15,6 @@ For troubleshooting after a successful boot, an administrator can return to the 
 
 ## Release publishing
 
-Run the manually triggered **Publish stable runtime update** GitHub Actions workflow on main after the version has been incremented and tested. It checks public-source hygiene, runs the test suite, builds a runtime-only ZIP and checksum, then creates the stable version tag and release with both assets. Do not dispatch for an untested revision. The menu ignores source-only GitHub tags and prereleases. New dependencies, system helpers or core changes require a separate reviewed installer; the runtime updater is intentionally not an OS updater.
+Run the manually triggered **Publish stable runtime update** GitHub Actions workflow on main after the version has been incremented and tested, or explicitly advance the dedicated `publish-runtime` branch to that tested main commit. The publishing step verifies that its commit is still the current main head. Ordinary main pushes do not publish releases. It checks public-source hygiene, runs the test suite, builds a runtime-only ZIP and checksum, then creates the stable version tag and release with both assets. Do not dispatch for an untested revision. The menu ignores source-only GitHub tags and prereleases. New dependencies, system helpers or core changes require a separate reviewed installer; the runtime updater is intentionally not an OS updater.
 
 The new workflow, updater and rollback must be hardware-tested on the Pi before publishing the first stable release.

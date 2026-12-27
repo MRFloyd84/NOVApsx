@@ -2918,7 +2918,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             ("FAVORIT", "JA" if record.get("favorite") else "NEIN"),
             ("DURCHGESPIELT", "JA" if record.get("completed") else "NEIN"),
             ("NOVA SAFE MODE", "AKTIV" if record.get("safe_mode") else "AUS"),
-            ("KOMPATIBILITÄT", record.get("compatibility", {}).get("status", "UNGETESTET")),
+            ("KOMPATIBILITÄT", self._compat_label(game)),
             ("ZURÜCK", ""),
         )
         card_left = panel.left + 250

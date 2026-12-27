@@ -1,6 +1,8 @@
 name: Publish stable runtime update
 on:
   workflow_dispatch:
+  push:
+    branches: [publish-runtime]
 permissions:
   contents: write
 jobs:
@@ -23,7 +25,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF" = refs/heads/main
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/heads/publish-runtime) ;;
+            *) exit 1 ;;
+          esac
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           version="$(python -c 'from novapsx import __version__;print(__version__)')"
           awk -v version="$version" '$0 == "## " version { found=1; next } found && /^## / { exit } found { print }' CHANGELOG.md > /tmp/novapsx-release/notes.md
           test -s /tmp/novapsx-release/notes.md

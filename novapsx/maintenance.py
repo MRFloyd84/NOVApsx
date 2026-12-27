@@ -18,7 +18,7 @@ from .health import read_system_health
 from .launcher import detect_emulator, LaunchError
 from .storage import atomic_write
 
-STATUSES = ("UNGETESTET", "FUNKTIONIERT", "AUFFÄLLIG", "NICHT SPIELBAR")
+STATUSES = ("AUTO", "UNGETESTET", "FUNKTIONIERT", "AUFFÄLLIG", "NICHT SPIELBAR")
 ISSUES = ("KEINE", "BILD", "TON", "CONTROLLER", "SPEICHERN", "ABSTURZ", "SONSTIGES")
 PRESETS = {
     "ORIGINALGETREU": dict(internal_resolution="native", widescreen=False, video_smooth=False,
@@ -74,6 +74,92 @@ def session_settings(emulator, settings):
 
 def numeric(value):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else None
+
+
+def compatibility_assessment(catalog, game):
+    """Derive a conservative local rating from retained, completed sessions.
+
+    Prefer measured emulator runtime; never count interrupted sessions as a
+    crash. A known profile change starts a separate evidence group. Missing
+    instrumentation is not an error and reported FPS alone is not proof of
+    game speed (PAL and naturally lower game frame rates are valid).
+    """
+    key = game_key(game)
+    entries = [entry for entry in catalog.data.get("sessions", [])
+               if isinstance(entry, dict) and entry.get("game_key") == key
+               and entry.get("status") == "finished"]
+    def settings(entry):
+        info = entry.get("performance", {}).get("launch_settings")
+        return info if isinstance(info, dict) and info else None
+
+    known = next((settings(e) for e in reversed(entries) if settings(e) is not None), None)
+    if known is not None:
+        # Keep a latest unprofiled failure visible, but do not use unknown or
+        # differently configured sessions as positive evidence for this profile.
+        entries = [e for e in entries if settings(e) == known or settings(e) is None]
+    successes = 0
+    seconds = 0.0
+    outcomes = []
+    warning_flags = []
+    for entry in entries:
+        perf = entry.get("performance", {})
+        code = numeric(entry.get("exit_code"))
+        emulator_code = numeric(perf.get("emulator_exit_code"))
+        bad = ((code is not None and code != 0) or
+               (emulator_code is not None and emulator_code != 0) or
+               perf.get("returned_to_menu") is False or perf.get("emulator_group_cleaned") is False)
+        duration = numeric(perf.get("runtime_seconds"))
+        if duration is None:
+            duration = numeric(entry.get("seconds"))
+        if bad:
+            outcomes.append("failure")
+        elif code == 0 and duration is not None and duration >= 60 and (known is None or settings(entry) == known):
+            successes += 1
+            seconds += duration
+            outcomes.append("success")
+        audio = numeric(perf.get("audio_error_count"))
+        temperature = numeric(perf.get("peak_temperature_c"))
+        warning_flags.append(bool((audio is not None and audio > 0) or
+                                  (temperature is not None and temperature >= 80) or
+                                  (perf.get("throttled_after") is True and perf.get("throttled_before") is not True) or
+                                  perf.get("quick_state_warning")))
+    recent_failures = outcomes[-3:].count("failure")
+    warnings = warning_flags[-5:].count(True)
+    if recent_failures >= 2:
+        status = "PROBLEMATISCH"
+    elif recent_failures or warnings >= 2:
+        status = "AUFFÄLLIG"
+    elif successes >= 5 and seconds >= 3600:
+        status = "STABIL"
+    elif successes >= 2 and seconds >= 900:
+        status = "FUNKTIONIERT"
+    elif entries:
+        status = "IN ERPROBUNG"
+    else:
+        status = "UNGETESTET"
+    return {"status": status, "successes": successes, "seconds": int(seconds),
+            "recent_failures": recent_failures, "recent_warnings": warnings,
+            "profile_known": known is not None}
+
+
+def compatibility_display(record, assessment):
+    """Manual observations survive; never hide a recent automatic warning."""
+    info = record.get("compatibility", {})
+    if not isinstance(info, dict):
+        info = {}
+    manual = info.get("status", "AUTO")
+    auto = assessment["status"]
+    if manual == "NICHT SPIELBAR":
+        return manual, "MANUELL"
+    if auto == "PROBLEMATISCH":
+        return auto, "AUTO"
+    if manual == "AUFFÄLLIG" or info.get("issue") in ISSUES[1:]:
+        return "AUFFÄLLIG", "MANUELL"
+    if auto in {"AUFFÄLLIG", "STABIL"}:
+        return auto, "AUTO"
+    if manual in {"UNGETESTET", "FUNKTIONIERT"}:
+        return manual, "MANUELL"
+    return auto, "AUTO"
 
 
 def game_sessions(catalog, game, limit=20):

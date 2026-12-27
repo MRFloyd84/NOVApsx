@@ -5,7 +5,8 @@ import datetime
 import queue
 
 from .maintenance import (ISSUES, STATUSES, PRESETS, collect_snapshot, export_snapshot,
-                          game_sessions, save_compatibility)
+                          game_sessions, save_compatibility, compatibility_assessment, compatibility_display)
+from .catalog import game_key
 from .i18n import DisplayText
 
 MAINTENANCE_STATES = {"maintenance", "compatibility", "compat_note", "session_compare", "preset_confirm"}
@@ -71,6 +72,20 @@ class MaintenanceMixin:
         if error and self.state == "maintenance":
             self.error = error
 
+    def _compat_rating(self, game):
+        # The catalog retains at most 500 entries. Recalculate only when the
+        # session list or its newest entry changes, not at every rendered frame.
+        entries = self.catalog.data.get("sessions", [])
+        key = (game_key(game), id(entries), len(entries), id(entries[-1]) if entries else None)
+        if getattr(self, "_compat_cache_key", None) != key:
+            self._compat_cache = compatibility_assessment(self.catalog, game)
+            self._compat_cache_key = key
+        return self._compat_cache
+
+    def _compat_label(self, game):
+        status, source = compatibility_display(self.catalog.record(game), self._compat_rating(game))
+        return f"{self._t(status)} · {self._t(source)}"
+
     def _open_compatibility(self):
         self.compat_selection = 0
         self.state = "compatibility"
@@ -121,7 +136,7 @@ class MaintenanceMixin:
                 self.state = "compatibility"
                 self.status = "Notiz gespeichert"
             elif self.compat_selection == 0:
-                save_compatibility(self.catalog, game, status=_cycle(STATUSES, info.get("status", "UNGETESTET")))
+                save_compatibility(self.catalog, game, status=_cycle(STATUSES, info.get("status", "AUTO")))
             elif self.compat_selection == 1:
                 save_compatibility(self.catalog, game, issue=_cycle(ISSUES, info.get("issue", "KEINE")))
             elif self.compat_selection == 2:
@@ -216,12 +231,19 @@ class MaintenanceMixin:
                 return
             info = self.catalog.record(game).get("compatibility", {})
             self.screen.blit(self.font_small.render(self._ellipsize(self.font_small, game.title, 730), True, MUTED), (110, 164))
-            choices = (("KOMPATIBILITÄTSSTATUS", info.get("status", "UNGETESTET")),
+            assessment = self._compat_rating(game)
+            manual = info.get("status", "AUTO")
+            choices = (("KOMPATIBILITÄTSSTATUS", self._compat_label(game)),
                        ("BEOBACHTUNG", info.get("issue", "KEINE")),
                        ("SPIELNOTIZ", DisplayText(str(info.get("note", "")) or "—")),
                        ("GRAFIKPROFIL ANWENDEN", self.compat_preset),
                        ("SITZUNGSVERGLEICH", "LETZTE 20 SITZUNGEN"), ("ZURÜCK", ""))
-            self._draw_option_rows(panel, choices, self.compat_selection, row_height=61, top_offset=48)
+            self._draw_option_rows(panel, choices, self.compat_selection, row_height=55, top_offset=48)
+            summary = (f"{self._t('AUTOMATISCHE BEWERTUNG')}: {self._t(assessment['status'])} · "
+                       f"{assessment['successes']} {self._t('SITZUNGEN')} / {assessment['seconds']//60} min")
+            self.screen.blit(self.font_small.render(self._ellipsize(self.font_small, summary, 730), True, MUTED), (110, 535))
+            mode = f"{self._t('BEWERTUNGSMODUS')}: {self._t(manual)} · {self._t('X: Status wechseln')}"
+            self.screen.blit(self.font_small.render(self._ellipsize(self.font_small, mode, 730), True, MUTED), (110, 563))
             self.screen.blit(self.font_small.render(self._t("Links/Rechts: Profil wählen · X: bestätigen"), True, MUTED), (110, 606))
         elif self.state == "compat_note":
             self.screen.blit(self.font.render(self._t("Tastatur: Text eingeben · Enter: speichern"), True, TEXT), (110, 176))
