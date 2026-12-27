@@ -39,6 +39,7 @@ def version_tuple(version):
 class Release:
     version: str
     url: str
+    notes: str = ""
 
 class SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -79,7 +80,9 @@ def check_release(current=__version__, downloader=fetch):
     names = [a.get("name") for a in data.get("assets", []) if isinstance(a, dict)]
     if not {ASSET, ASSET + ".sha256"}.issubset(names):
         raise UpdateError("Release enthält kein vollständiges Updatepaket.")
-    return Release(version, f"https://github.com/{REPOSITORY}/releases/download/{tag}/{ASSET}")
+    notes = data.get("body") or ""
+    notes = "".join(c for c in notes if c.isprintable() or c == "\n")[:2400] if isinstance(notes, str) else ""
+    return Release(version, f"https://github.com/{REPOSITORY}/releases/download/{tag}/{ASSET}", notes)
 
 def install_root():
     return Path(os.environ.get("NOVAPSX_INSTALL_ROOT", "/opt/novapsx")).resolve()
@@ -107,6 +110,49 @@ def allowed_path(name):
     return (len(parts) == 2 and parts[0] == "novapsx" and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*\.py", parts[1])
             or name == "novapsx/translations/en.json" or name == "config/novapsx.json")
 
+def _local_runtime(root, version):
+    """Check a locally staged runtime, not arbitrary paths or links."""
+    version_tuple(version)
+    target = root / ".updates" / "releases" / version
+    if target.is_symlink() or not target.is_dir():
+        return None
+    required = ("novapsx/__init__.py", "novapsx/__main__.py", "novapsx/ui.py",
+                "novapsx/updates.py", "config/novapsx.json", "novapsx/translations/en.json")
+    for name in required:
+        path = target / name
+        if not path.is_file() or path.is_symlink() or any(
+            parent.is_symlink() for parent in path.parents if parent != target and target in parent.parents
+        ):
+            return None
+    try:
+        if not re.search(r'^__version__ = "' + re.escape(version) + r'"$', (target / required[0]).read_text(), re.M):
+            return None
+    except OSError:
+        return None
+    return target
+
+
+def local_versions(root):
+    """Local staged versions; existence is not proof of gameplay or prior boot."""
+    directory = root / ".updates" / "releases"
+    if not directory.is_dir() or directory.is_symlink():
+        return ()
+    return tuple(sorted((p.name for p in directory.iterdir()
+                         if VERSION.fullmatch(p.name) and _local_runtime(root, p.name)),
+                        key=version_tuple, reverse=True))
+
+
+def stage_local_rollback(root, current, target):
+    """Use the existing launcher's probation handshake even for a downgrade."""
+    state = read_state(root)
+    if state.get("active") != current or state.get("pending"):
+        raise UpdateError("Aktive Version oder Updatezustand hat sich geändert.")
+    if version_tuple(target) >= version_tuple(current) or not _local_runtime(root, target):
+        raise UpdateError("Vorherige Version nicht verfügbar.")
+    write_state(root, {"active": current, "pending": target})
+    return target
+
+
 def stage_archive(root, payload, version, checksum):
     version_tuple(version)
     if len(payload) > MAX_ARCHIVE or not re.fullmatch(r"[0-9a-f]{64}", checksum) or hashlib.sha256(payload).hexdigest() != checksum:
@@ -117,7 +163,7 @@ def stage_archive(root, payload, version, checksum):
     state = read_state(root)
     if state.get("pending"):
         raise UpdateError("Ein Update wartet bereits auf Neustart.")
-    if state.get("active") == version or target.exists():
+    if state.get("active") == version:
         raise UpdateError("Diese Version ist bereits vorhanden.")
     temp = Path(tempfile.mkdtemp(prefix=".incoming-", dir=release_dir))
     try:
@@ -153,8 +199,19 @@ def stage_archive(root, payload, version, checksum):
             (temp / name).symlink_to(root / name, target_is_directory=True)
         for directory in (temp / "novapsx/translations", temp / "novapsx", temp / "config", temp):
             sync_directory(directory)
-        os.replace(temp, target)
-        sync_directory(release_dir)
+        if target.exists():
+            if not _local_runtime(root, version):
+                raise UpdateError("Vorhandene Version ist unvollständig.")
+            # Retained releases can be reactivated only if every runtime source
+            # matches the freshly downloaded, checksum-verified archive.
+            existing = {p.relative_to(target).as_posix() for p in target.rglob("*")
+                        if p.is_file() and allowed_path(p.relative_to(target).as_posix())}
+            if existing != names or any((target / name).is_symlink() or
+                    (target / name).read_bytes() != (temp / name).read_bytes() for name in names):
+                raise UpdateError("Vorhandene Version stimmt nicht mit dem Release überein.")
+        else:
+            os.replace(temp, target)
+            sync_directory(release_dir)
         write_state(root, {"active": state.get("active"), "pending": version})
     finally:
         if temp.exists():

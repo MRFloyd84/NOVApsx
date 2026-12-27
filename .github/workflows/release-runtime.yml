@@ -25,4 +25,6 @@ jobs:
         run: |
           test "$GITHUB_REF" = refs/heads/main
           version="$(python -c 'from novapsx import __version__;print(__version__)')"
-          gh release create "v$version" --target "$GITHUB_SHA" --title "NOVApsx v$version" --generate-notes /tmp/novapsx-release/novapsx-runtime.zip /tmp/novapsx-release/novapsx-runtime.zip.sha256
+          awk -v version="$version" '$0 == "## " version { found=1; next } found && /^## / { exit } found { print }' CHANGELOG.md > /tmp/novapsx-release/notes.md
+          test -s /tmp/novapsx-release/notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "NOVApsx v$version" --notes-file /tmp/novapsx-release/notes.md /tmp/novapsx-release/novapsx-runtime.zip /tmp/novapsx-release/novapsx-runtime.zip.sha256

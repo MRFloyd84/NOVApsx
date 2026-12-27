@@ -1,5 +1,13 @@
 # Changes
 
+## 0.22.0
+
+- Per-game compatibility status, issue categories and keyboard notes; controller-operated graphics presets with confirmation.
+- Compare up to 20 recorded sessions, with measured metrics and launch settings; missing measurements remain unavailable.
+- Local read-only maintenance snapshot, system/backup service state, mounted external archive age and explicit sanitized JSON export.
+- Update notes and local runtime history; previous staged version can be restarted with existing boot probation. Older updaters may reject reinstalling a retained release.
+- No changes to emulator binaries, game files, memory cards, OS or system services.
+
 ## 0.21.24
 
 - Linux pidfd-based emulator wait reduces idle monitoring wakeups during games; portable fallback retained.

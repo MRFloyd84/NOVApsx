@@ -19,6 +19,8 @@ from .game_intro import controller_identity, play_game_intro
 from .quickstates import available_states, QuickStateError, supported as quickstates_supported
 from .artwork import fetch_libretro_cover, find_cover
 from .catalog import NovaCatalog, game_key, parse_performance_log
+from .maintenance import session_settings
+from .maintenance_ui import MaintenanceMixin, MAINTENANCE_STATES
 from .system_setup_ui import SystemSetupMixin, SYSTEM_STATES
 from .first_run import PAGES as SETUP_PAGES, needs_setup, complete_setup
 from .config import USER_CONFIG_PATH, save_config
@@ -91,8 +93,8 @@ GAME_GRAPHICS_COUNT = 9
 MEMORY_ACTION_COUNT = 5
 CONTROLLER_MENU_COUNT = 6
 HOME_COUNT = 3
-HUB_COUNT = 7
-GAME_ROOM_COUNT = 11
+HUB_COUNT = 8
+GAME_ROOM_COUNT = 12
 GAME_PROFILE_COUNT = 30
 METADATA_COUNT = 8
 GAME_MEDIA_COUNT = 4
@@ -164,7 +166,7 @@ class _RefreshResult:
     error: str = ""
 
 
-class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
+class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMixin):
     def __init__(
         self,
         pygame: Any,
@@ -203,6 +205,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
         self._init_connectivity()
         self._init_library_info()
         self._init_update()
+        self._init_maintenance()
         self.setup_page = 0
         self.setup_selection = 1
         self.setup_active = False
@@ -697,6 +700,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
         while running:
             if self._update_tick():
                 break
+            self._maintenance_tick()
             self._apply_refresh_results()
             self._apply_connectivity_results()
             self._apply_library_info_results()
@@ -714,7 +718,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
                     if self.state == "bluetooth" and not self.bluetooth_busy:
                         self._refresh_bluetooth_async(scan=False)
                 elif event.type == self.pg.KEYDOWN:
-                    if not self._system_text_key(event):
+                    if not self._maintenance_note_key(event) and not self._system_text_key(event):
                         running = self._handle_key(event.key)
                 elif event.type == self.pg.JOYHATMOTION:
                     if self.state == "controller_test":
@@ -833,9 +837,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
         return True
 
     def _move(self, dx: int, dy: int) -> None:
-        if self.state == "update_confirm":
-            self.update_selection = (self.update_selection + (dy or dx)) % 2
-        elif self.state == "updates":
+        if self.state in MAINTENANCE_STATES:
+            self._maintenance_move(dx, dy)
+        elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._update_move(dx, dy)
         elif self.state == "resume_game":
             self.resume_selection = (self.resume_selection + (dy or dx)) % len(self.resume_options)
@@ -936,7 +940,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
 
     def _confirm(self) -> None:
         self.error = ""
-        if self.state in {"updates", "update_confirm"}:
+        if self.state in MAINTENANCE_STATES:
+            self._maintenance_confirm()
+        elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._update_confirm()
         elif self.state == "resume_game":
             self._confirm_resume_game()
@@ -983,7 +989,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
                 self.room_discs[self.disc_selection], use_multidisc_playlist=False
             )
         elif self.state == "hub":
-            if self.hub_selection == 6:
+            if self.hub_selection == 7:
+                self._open_maintenance()
+            elif self.hub_selection == 6:
                 self._open_updates()
             elif self.hub_selection == 5:
                 self._open_setup()
@@ -1829,6 +1837,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
         elif self.room_selection == 8:
             active = self.catalog.toggle(game, "completed")
             self.status = "Als durchgespielt markiert" if active else "Durchgespielt-Markierung entfernt"
+        elif self.room_selection == 10:
+            self._open_compatibility()
         elif self.room_selection == 9:
             active = self.catalog.toggle(game, "safe_mode")
             self.status = "Nova Safe Mode aktiviert" if active else "Nova Safe Mode deaktiviert"
@@ -2147,6 +2157,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
                 ),
             ),
         )
+        launch_settings_snapshot = session_settings(selected_emulator, game_settings)
         quiesce = self.background_work.pause(quiesce_timeout)
         if not quiesce.ready:
             self.background_work.resume()
@@ -2166,6 +2177,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
             "background_tasks_drained": True,
             "background_wait_ms": quiesce.waited_ms,
             "hardware_test_mode": bool(game_settings.get("hardware_test_mode", False)),
+            "launch_settings": launch_settings_snapshot,
         }
         try:
             session = self.catalog.start_session(library_game)
@@ -2288,9 +2300,11 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
         self.screen.blit(self.font_small.render(hint, True, MUTED), (105, 590))
 
     def _back(self) -> bool:
-        if self.state in {"updates", "update_confirm"}:
+        if self.state in MAINTENANCE_STATES:
+            return self._maintenance_back()
+        if self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             if not self.update_busy:
-                self.state = "updates" if self.state == "update_confirm" else "hub"
+                self.state = "updates" if self.state != "updates" else "hub"
             return True
         if self.state == "resume_game":
             self.state = self.resume_request[2]
@@ -2441,7 +2455,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
     def _draw(self) -> None:
         width, height = self.screen.get_size()
         self.screen.blit(self.background, (0, 0))
-        if self.state in {"updates", "update_confirm"}:
+        if self.state in MAINTENANCE_STATES:
+            self._draw_maintenance()
+        elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._draw_updates()
         elif self.state == "resume_game":
             self._draw_resume_game()
@@ -2902,6 +2918,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
             ("FAVORIT", "JA" if record.get("favorite") else "NEIN"),
             ("DURCHGESPIELT", "JA" if record.get("completed") else "NEIN"),
             ("NOVA SAFE MODE", "AKTIV" if record.get("safe_mode") else "AUS"),
+            ("KOMPATIBILITÄT", record.get("compatibility", {}).get("status", "UNGETESTET")),
             ("ZURÜCK", ""),
         )
         card_left = panel.left + 250
@@ -3431,8 +3448,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin):
                 ("NOVA-ERFOLGE", "Komplett lokal und ohne Onlinekonto"),
                 ("EINRICHTUNG", "Hinweise und erste Schritte erneut öffnen"),
                 ("SOFTWARE-UPDATE", "Version prüfen und installieren"),
+                ("WARTUNGSZENTRALE", "Diagnose und Backup-Status"),
             )
-            self._draw_option_rows(panel, values, self.hub_selection, row_height=60)
+            self._draw_option_rows(panel, values, self.hub_selection, row_height=53)
             return
         if self.state == "stats":
             summary = self.catalog.summary()

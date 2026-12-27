@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import hashlib, io, json, tempfile, unittest, zipfile, shutil, subprocess, sys
 from pathlib import Path
-from novapsx.updates import check_release, stage_archive, read_state, UpdateError, ASSET
+from novapsx.updates import check_release, stage_archive, read_state, UpdateError, ASSET, local_versions, stage_local_rollback, write_state
 from novapsx.update_ui import UpdateMixin
 
 def release(version="0.21.24", draft=False, prerelease=False, assets=True):
@@ -77,6 +77,31 @@ class UpdateTests(unittest.TestCase):
                 app.state=state
                 app._draw_updates()
         pygame.font.quit()
+    def test_local_rollback_stages_previous_without_overwriting_active(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            data=bundle("0.21.24")
+            stage_archive(root,data,"0.21.24",hashlib.sha256(data).hexdigest())
+            write_state(root,{"active":"0.22.0","pending":None})
+            self.assertEqual(local_versions(root),("0.21.24",))
+            stage_local_rollback(root,"0.22.0","0.21.24")
+            self.assertEqual(read_state(root),{"active":"0.22.0","pending":"0.21.24"})
+            with self.assertRaises(UpdateError):
+                stage_local_rollback(root,"0.22.0","0.21.24")
+
+    def test_retained_identical_release_can_be_reactivated(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); data=bundle("0.22.0"); digest=hashlib.sha256(data).hexdigest()
+            target=stage_archive(root,data,"0.22.0",digest)
+            write_state(root,{"active":"0.21.24","pending":None})
+            stage_archive(root,data,"0.22.0",digest)
+            self.assertEqual(read_state(root)["pending"],"0.22.0")
+            write_state(root,{"active":"0.21.24","pending":None})
+            (target/"novapsx/ui.py").write_text("different")
+            with self.assertRaises(UpdateError):
+                stage_archive(root,data,"0.22.0",digest)
+            self.assertIsNone(read_state(root)["pending"])
+
     def test_launcher_failed_pending_reverts(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d); scripts=root/'scripts'; scripts.mkdir()
