@@ -90,29 +90,42 @@ def _elf_core(path: Path) -> bool:
     return kind == 3 and expected is not None and machine == expected
 
 
-def resolve_runtime(home: Path) -> tuple[Path, Path]:
-    """Reuse the actual Lab install; never select the stock Vulkan frontend."""
-    root = lab_root(home)
+def verify_core(root: Path) -> Path:
     cores = root / "cores"
     core = cores / "swanstation_libretro.so"
-    frontend_dir = root / "frontends/retroarch-vulkan-fixed"
-    frontend = frontend_dir / "retroarch"
     try:
-        if not core.is_file() or not frontend.is_file() or not os.access(frontend, os.X_OK):
-            raise GraphicsError("NOVA Graphics Lab fehlt. Vorhandene Lab-Builds installieren oder NOVA GRAPHICS ausschalten.")
+        if not core.is_file():
+            raise GraphicsError("NOVA Graphics: SwanStation fehlt. Grafik-Manager öffnen.")
         if (cores / "upstream-commit.txt").read_text().strip() != CORE_COMMIT:
             raise GraphicsError("NOVA Graphics: SwanStation-Build hat einen anderen Source-Commit.")
         core_hash = (cores / "sha256.txt").read_text().split()[0]
         if not re.fullmatch(r"[a-f0-9]{64}", core_hash) or core_hash != digest(core) or not _elf_core(core):
             raise GraphicsError("NOVA Graphics: SwanStation-Prüfung fehlgeschlagen.")
+    except (OSError, ValueError, TypeError, IndexError, AttributeError) as exc:
+        raise GraphicsError("NOVA Graphics: SwanStation-Prüfdaten fehlen/ungültig.") from exc
+    return core
+
+
+def verify_frontend(root: Path) -> Path:
+    frontend_dir = root / "frontends/retroarch-vulkan-fixed"
+    frontend = frontend_dir / "retroarch"
+    try:
+        if not frontend.is_file() or not os.access(frontend, os.X_OK):
+            raise GraphicsError("NOVA Graphics: Vulkan-Frontend fehlt. Grafik-Manager öffnen.")
         manifest = json.loads((frontend_dir / "build.json").read_text())
         if (manifest.get("schema") != 1 or manifest.get("upstream_commit") != FRONTEND_COMMIT
                 or not REQUIRED_FEATURES <= set(manifest.get("configure_features", []))
                 or manifest.get("binary_sha256") != digest(frontend)):
             raise GraphicsError("NOVA Graphics: korrigiertes Vulkan-Frontend konnte nicht verifiziert werden.")
     except (OSError, ValueError, TypeError, IndexError, AttributeError) as exc:
-        raise GraphicsError("NOVA Graphics: Lab-Build oder Prüfdaten fehlen/ungültig. NOVA GRAPHICS ausschalten.") from exc
-    return frontend, core
+        raise GraphicsError("NOVA Graphics: Frontend-Prüfdaten fehlen/ungültig.") from exc
+    return frontend
+
+
+def resolve_runtime(home: Path) -> tuple[Path, Path]:
+    """Reuse the actual Lab install; never select the stock Vulkan frontend."""
+    root = lab_root(home)
+    return verify_frontend(root), verify_core(root)
 
 
 def core_options(settings: Mapping[str, object]) -> dict[str, str]:

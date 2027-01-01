@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import graphics, graphics_cards
+from .graphics_manager_ui import GraphicsManagerMixin, GRAPHICS_MANAGER_STATES
 from .library_info_ui import LibraryInfoMixin, INFO_STATES
 from .update_ui import UpdateMixin
 from .game_intro import controller_identity, play_game_intro
@@ -96,7 +97,7 @@ GAME_GRAPHICS_COUNT = 9
 MEMORY_ACTION_COUNT = 5
 CONTROLLER_MENU_COUNT = 7
 HOME_COUNT = 3
-HUB_COUNT = 8
+HUB_COUNT = 9
 GAME_ROOM_COUNT = 12
 GAME_PROFILE_COUNT = 32 + len(graphics.FIELDS)
 METADATA_COUNT = 8
@@ -169,7 +170,7 @@ class _RefreshResult:
     error: str = ""
 
 
-class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMixin):
+class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMixin, GraphicsManagerMixin):
     def __init__(
         self,
         pygame: Any,
@@ -209,6 +210,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         self._init_library_info()
         self._init_update()
         self._init_maintenance()
+        self._init_graphics_manager()
         self.setup_page = 0
         self.setup_selection = 1
         self.setup_active = False
@@ -709,6 +711,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             if self._update_tick():
                 break
             self._maintenance_tick()
+            self._graphics_manager_tick()
             self._apply_refresh_results()
             self._apply_connectivity_results()
             self._apply_library_info_results()
@@ -823,6 +826,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.pg.display.flip()
             self._update_after_frame()
             self.clock.tick(60)
+        self._graphics_manager_shutdown()
         self.menu_music.stop()
         self.pg.quit()
         return 0
@@ -853,7 +857,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         return True
 
     def _move(self, dx: int, dy: int) -> None:
-        if self.state in MAINTENANCE_STATES:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            self._graphics_manager_move(dx, dy)
+        elif self.state in MAINTENANCE_STATES:
             self._maintenance_move(dx, dy)
         elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._update_move(dx, dy)
@@ -960,7 +966,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
 
     def _confirm(self) -> None:
         self.error = ""
-        if self.state in MAINTENANCE_STATES:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            self._graphics_manager_confirm()
+        elif self.state in MAINTENANCE_STATES:
             self._maintenance_confirm()
         elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._update_confirm()
@@ -1015,7 +1023,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 self.room_discs[self.disc_selection], use_multidisc_playlist=False
             )
         elif self.state == "hub":
-            if self.hub_selection == 7:
+            if self.hub_selection == 8:
+                self._open_graphics_manager()
+            elif self.hub_selection == 7:
                 self._open_maintenance()
             elif self.hub_selection == 6:
                 self._open_updates()
@@ -1296,6 +1306,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         self.status = message
 
     def _open_settings(self) -> None:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            return
         if self.state in {"updates", "update_confirm"}:
             return
         if self.state == "setup":
@@ -1316,6 +1328,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         self.error = ""
 
     def _check_settings_hold(self) -> None:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            return
         if self.state in {"updates", "update_confirm"}:
             return
         if self.state == "resume_game" or self.state in SYSTEM_STATES or self.state in INFO_STATES:
@@ -2536,6 +2550,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         self.screen.blit(self.font_small.render(hint, True, MUTED), (105, 590))
 
     def _back(self) -> bool:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            return self._graphics_manager_back()
         if self.state in MAINTENANCE_STATES:
             return self._maintenance_back()
         if self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
@@ -2702,7 +2718,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
     def _draw(self) -> None:
         width, height = self.screen.get_size()
         self.screen.blit(self.background, (0, 0))
-        if self.state in MAINTENANCE_STATES:
+        if self.state in GRAPHICS_MANAGER_STATES:
+            self._draw_graphics_manager()
+        elif self.state in MAINTENANCE_STATES:
             self._draw_maintenance()
         elif self.state in {"updates", "update_confirm", "update_rollback", "update_notes"}:
             self._draw_updates()
@@ -3716,8 +3734,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                 ("EINRICHTUNG", "Hinweise und erste Schritte erneut öffnen"),
                 ("SOFTWARE-UPDATE", "Version prüfen und installieren"),
                 ("WARTUNGSZENTRALE", "Diagnose und Backup-Status"),
+                ("NOVA GRAPHICS MANAGER", "Grafik-Builds und Sitzungen"),
             )
-            self._draw_option_rows(panel, values, self.hub_selection, row_height=53)
+            self._draw_option_rows(panel, values, self.hub_selection, row_height=49, top_offset=10)
             return
         if self.state == "stats":
             summary = self.catalog.summary()

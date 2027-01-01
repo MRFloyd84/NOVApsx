@@ -7,6 +7,16 @@ if [[ "${EUID}" -ne 0 ]]; then
     exit 1
 fi
 
+with_graphics=0
+if [[ "${1:-}" == "--with-graphics" ]]; then
+    with_graphics=1
+    shift
+fi
+if [[ $# -ne 0 ]]; then
+    echo "Usage: sudo ./scripts/install-debian.sh [--with-graphics]" >&2
+    exit 2
+fi
+
 image_build="${NOVAPSX_IMAGE_BUILD:-0}"
 
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,6 +37,12 @@ apt-get install -y python3 python3-pygame mpv util-linux udisks2 joystick retroa
 if [[ "$(dpkg --print-architecture)" != "arm64" ]]; then
     echo "Dieser Installer erwartet ein 64-Bit-ARM-System (arm64)." >&2
     exit 1
+fi
+
+# Opt-in build prerequisites only. The user starts the unprivileged,
+# pinned build later from the Graphics Manager; no ARM build during image creation.
+if [[ "$with_graphics" == "1" ]]; then
+    apt-get install -y --no-install-recommends git build-essential pkg-config libdrm-dev libgbm-dev libegl-dev libgles-dev libvulkan-dev libudev-dev libasound2-dev libfreetype-dev
 fi
 
 if [[ ! -s "$core_file" ]]; then

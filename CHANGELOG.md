@@ -1,5 +1,13 @@
 # Changes
 
+## 0.25.0
+
+- NOVA Graphics Manager in Nova Centre: background verification of the pinned SwanStation and Vulkan frontend, Pi/DRM/loader and build-prerequisite checks, free space and recent graphics sessions including observed GPU/shader and card-import evidence.
+- Explicit, cancellable unprivileged build of missing components directly from NOVApsx; no separate Lab installation required. Reviewed pinned recipes included in source-only OTA updates.
+- Staged component verification before atomic directory promotion; existing verified builds reused, invalid/partial directories never overwritten. Build logs retained locally. Normal emulator, BIOS, memory cards and profiles untouched.
+- Fresh-install option `--with-graphics` prepares build dependencies; existing users with missing system packages install them separately as an administrator. No root privileges granted to the menu.
+- Actual first-build and graphical validation on a fresh Pi 5 remain hardware release checks; the prior v0.24.1 graphics runtime and save migration are unchanged.
+
 ## 0.24.1
 
 - Verified one-time import of a matching raw 128 KiB PS1 Memory Card from the previous PCSX-ReARMed/legacy flat saves directory into NOVA Graphics.

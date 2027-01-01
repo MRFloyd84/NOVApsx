@@ -1,12 +1,13 @@
-# NOVA Graphics – individuelle Spieleinstellungen (v0.24.1)
+# NOVA Graphics – individuelle Spieleinstellungen und Grafik-Manager (v0.25.0)
 
 Die Version ergänzt das bestehende Spielprofil, nicht die Emulation aller
-Spiele. Das separat installierbare NOVA Graphics Lab v0.3.0 liefert
-SwanStation und RetroArch mit dem Vulkan/KHR_display-Fix. Das Lab muss zuvor
-auf dem Pi installiert und erfolgreich gebaut sein. Die Integration liest und
-prüft die vorhandenen Builds; es wird kein Build erneut ausgeführt und kein
-System-RetroArch ersetzt. Ohne passende Builds wird ein angeforderter NOVA
-Graphics-Start mit einer verständlichen Fehlermeldung abgebrochen.
+Spiele. NOVApsx enthält ab v0.25.0 einen eigenen Grafik-Manager mit den
+festgelegten SwanStation- und RetroArch-Buildrezepten des Graphics Lab v0.3.0
+(Vulkan/KHR_display-Fix). Bereits installierte Builds bleiben unverändert.
+Fehlende Builds können im Manager nach Bestätigung eingerichtet werden;
+Details im Abschnitt "Eigenständiger Grafik-Manager". Ohne passende Builds
+wird ein angeforderter NOVA Graphics-Start mit einer verständlichen
+Fehlermeldung abgebrochen. System-RetroArch wird nie ersetzt.
 
 ## Bedienung
 
@@ -58,7 +59,9 @@ Spielstart-Log. Der Bericht kann die verwendete V3D-GPU, tatsächliche
 Vulkan-Ausgabe und Kompilierung des NOVA-Shaders erkennen. Nominale Core-FPS
 werden nicht als gemessene Leistung gezählt.
 
-## Installation und Updates
+## Installation und Updates (bisheriger Lab-Weg für v0.24.1)
+
+Für v0.25.0 stattdessen den Grafik-Manager im letzten Abschnitt verwenden.
 
 Bestehende NOVApsx-Installationen: im Menü nach Updates suchen, das
 Runtime-Update v0.24.1 installieren und zum Menü zurückkehren. Die
@@ -105,3 +108,48 @@ vorhandenen Memory Card. Dies ist keine Garantie für alle Spiele, Controller,
 HDMI-Modi oder eine frische Installation. Für andere Spiele zunächst
 Standardprofil (ggf. 720p), Bild/Ton/Steuerung/Speichern und normale Rückkehr
 ins Menü prüfen. Bei Problemen NOVA Graphics wieder ausschalten.
+
+## Eigenständiger Grafik-Manager ab v0.25.0
+
+Die Version v0.25.0 übernimmt die oben beschriebenen, festgelegten Lab-Buildrezepte
+in NOVApsx. Ein separates `/opt/nova-graphics-lab-0.3.0` ist **nicht mehr nötig**.
+Die älteren Lab-Anweisungen bleiben als Referenz für v0.24.1 erhalten.
+
+**Vorhandener Pi:** Runtime-Update installieren, dann unter System →
+Nova-Zentrale → NOVA Graphics Manager. Bereits geprüfte Core-/Frontend-Builds
+werden wiederverwendet und nicht neu gebaut. Die Standardemulation bleibt
+unverändert. Der Check zeigt Bibliotheken, DRM-Zugriff und Vulkan-Loader;
+das ist noch kein Nachweis einer erfolgreichen Vulkan-Spielsitzung.
+
+**Neuinstallation:** Das normale Installationsverfahren funktioniert weiterhin.
+Optional vorbereitet folgende Variante (als Administrator) die Build-Pakete:
+
+```bash
+git clone --branch v0.25.0 --depth 1 https://github.com/MRFloyd84/NOVApsx.git
+cd NOVApsx
+sudo bash scripts/install-debian.sh --with-graphics
+```
+
+Der Manager meldet fehlende Komponenten. Erst nach ausdrücklicher Bestätigung
+werden sie mit zwei Build-Jobs und reduzierter CPU-Priorität lokal kompiliert.
+Internet und mindestens 5 GiB freier Platz sind erforderlich. Der Build kann
+längere Zeit dauern; am TV kann er mit Kreis abgebrochen werden. Ein erfolgreich
+verifizierter vorhandener Build wird nicht überschrieben; bei einer ungültigen
+vorhandenen Komponente erfolgt keine automatische Reparatur. Es gibt keine
+zusätzlichen sudo-Rechte und keine automatischen apt-Aktionen im Menü.
+Fehlen auf einer bestehenden Installation Build-Pakete, installiert sie ein
+Administrator einmalig mit dem apt-Befehl aus der vorherigen Anleitung.
+
+Die Builds nutzen einen temporären isolierten Ordner und feste Upstream-Commits.
+Die Quellverzeichnisse werden danach entfernt; ein lokales Build-Protokoll
+bleibt unter `~/.local/share/nova-graphics-lab/manager-logs/` erhalten. Nur
+verifizierte Komponentenverzeichnisse werden übernommen. Unter
+"Letzte Grafik-Sitzungen" sieht man die vorhandenen Sitzungswerte, GPU-/Shader-
+Nachweise und das Ergebnis der damaligen Kartenübernahme. Keine erfundenen
+Benchmarks. Der Manager ändert keine Spielprofile: über NOVA GRAPHICS im
+Spielprofil kann weiterhin zwischen Standard und Grafikmodus gewechselt werden.
+Die getrennten Memory Cards und States bleiben dabei erhalten.
+
+Ein vollständiger Erst-Build und Vulkan-Test auf einem frisch installierten Pi 5
+müssen noch praktisch bestätigt werden. Es wird kein fertiges Systemimage oder
+vorgebautes ARM64-Binary mit dem Runtime-Update ausgeliefert.
