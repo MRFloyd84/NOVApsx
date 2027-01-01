@@ -1,5 +1,21 @@
 # Changes
 
+## 0.24.1
+
+- Verified one-time import of a matching raw 128 KiB PS1 Memory Card from the previous PCSX-ReARMed/legacy flat saves directory into NOVA Graphics.
+- Automatic import only when the target is missing or has no live save blocks, no ambiguous filename, and no prior successful import marker. Existing target is validated and backed up before replacement.
+- Manual Game Profile action checks source and target and requires explicit confirmation to replace an occupied target. Source cards are never modified. Preserve all original quickstates and do not attempt cross-core state conversion or automatic two-way synchronization.
+- The existing launch lock, per-game path identity and atomic storage routines are reused.
+- Includes source-only optional Lab build tooling and installation instructions for fresh Raspberry Pi 5 setups. Existing Lab builds are reused. Pi 5 user testing confirmed smooth gameplay and card import for the reference game; other games and fresh installs require testing.
+
+## 0.24.0
+
+- Opt-in NOVA Graphics per game in Game Room > Game Profile, using the existing verified Graphics Lab SwanStation and Vulkan builds. No changes to the default emulator or default games.
+- Separately adjustable 720p/1080p HDMI output, 1x/2x internal resolution, PGXP geometry/texture correction, True Color, nearest/bilinear textures and the tested NOVA Sharp postprocess.
+- Safe Mode bypasses all NOVA Graphics settings; old presets turn the mode off.
+- Separate save/state namespaces for the new core; existing PCSX-ReARMed quick states remain unchanged and available when switching back. No automatic card migration.
+- Runtime verification, dedicated config, isolated BIOS/shader cache, actual Vulkan/shader log evidence, controller/menu lifecycle reuse. Target Pi integration still needs hardware testing.
+
 ## 0.23.0
 
 - Multiplayer check in the controller settings and individual game profiles, including effective launch port overrides, connected device identity, SDL and RetroArch udev indices, missing and duplicate mappings, and game-specific Multitap guidance.

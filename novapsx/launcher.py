@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
+from . import graphics, graphics_cards
 from .multidisc import prepare_initial_disc, prepare_playlist_card
 from .quickstates import QuickStateSession, QuickStateError, supported as quickstates_supported
 from .ps1 import (
@@ -168,6 +169,12 @@ def detect_emulator(
     home: Path | None = None,
     machine: str | None = None,
 ) -> EmulatorSpec:
+    if graphics.enabled(settings):
+        try:
+            frontend, core = graphics.resolve_runtime(home or Path.home())
+        except graphics.GraphicsError as exc:
+            raise LaunchError(str(exc)) from exc
+        return EmulatorSpec("retroarch", str(frontend), core)
     custom = tuple(str(part) for part in settings.get("command", []) or [])
     if custom:
         build_command(custom, Path("/tmp/novapsx-probe.chd"))
@@ -507,6 +514,10 @@ def bios_compatibility_warning(
     selection = select_ps1_bios(data_root / "bios", str(settings.get("ps1_region") or "auto"))
     if not selection.warning:
         return ""
+    if graphics.enabled(settings):
+        if not selection.available:
+            return "NOVA Graphics benötigt ein lokales originales PS1-BIOS."
+        return selection.warning
     if emulator_name == "retroarch" and selection.available:
         return selection.warning + " PCSX-ReARMed nutzt ersatzweise ein anderes originales PS1-BIOS."
     return selection.warning
@@ -515,6 +526,9 @@ def bios_compatibility_warning(
 def ps1_emulator_warnings(settings: Mapping[str, object], emulator_name: str) -> tuple[str, ...]:
     """Describe real backend limitations instead of silently pretending support."""
     warnings: list[str] = []
+    if emulator_name == "retroarch" and graphics.enabled(settings):
+        # The Lab uses its own core/card namespace; no cross-core state/card migration.
+        return ()
     if emulator_name == "retroarch":
         card1 = normalize_memory_card_mode(settings.get("memory_card_1"), slot=1)
         card2 = normalize_memory_card_mode(settings.get("memory_card_2"), slot=2)
@@ -561,6 +575,9 @@ def prepare_bios_check(
 
 def prepare_runtime_config(settings: Mapping[str, object], home: Path | None = None) -> Path:
     selected_home = home or Path.home()
+    nova_graphics = graphics.enabled(settings)
+    if nova_graphics:
+        settings = graphics.launch_settings(settings)
     data_root = novapsx_data_root(settings, selected_home)
     config_root = selected_home / ".config" / "novapsx"
     directories = {
@@ -766,7 +783,7 @@ def prepare_runtime_config(settings: Mapping[str, object], home: Path | None = N
             profile_temporary = profile_target.with_suffix(".tmp")
             profile_temporary.write_text("\n".join(profile) + "\n", encoding="utf-8")
             profile_temporary.replace(profile_target)
-    core_options = config_root / "core-options-generated.cfg"
+    core_options = config_root / ("nova-graphics-core-options.cfg" if nova_graphics else "core-options-generated.cfg")
     core_options_temporary = core_options.with_suffix(".tmp")
     show_bios_logo = "disabled" if bool(settings.get("skip_emulator_boot", True)) else "enabled"
     frameskip = max(0, min(5, int(settings.get("frameskip", 0))))
@@ -797,11 +814,26 @@ def prepare_runtime_config(settings: Mapping[str, object], home: Path | None = N
         ),
         encoding="utf-8",
     )
+    if nova_graphics:
+        core_options_temporary.write_text(
+            "".join(f'{key} = "{value}"\n' for key, value in graphics.core_options(settings).items()),
+            encoding="utf-8",
+        )
     core_options_temporary.replace(core_options)
     lines.append(f'core_options_path = "{_quoted_config_value(core_options)}"')
     for key, directory in directories.items():
         lines.append(f'{key} = "{_quoted_config_value(directory)}"')
-    target = config_root / "retroarch-generated.cfg"
+    if nova_graphics:
+        try:
+            overrides = graphics.runtime_overrides(settings, data_root, selected_home)
+        except graphics.GraphicsError as exc:
+            raise LaunchError(str(exc)) from exc
+        # Avoid duplicate keys (RetroArch's treatment of repeats depends on parser).
+        override_keys = set(overrides) | {"video_shader"}
+        lines = [line for line in lines if line.split("=", 1)[0].strip() not in override_keys]
+        lines.extend(f'{key} = "{_quoted_config_value(Path(value)) if key.endswith("_directory") or key == "video_shader" else value}"'
+                     for key, value in overrides.items())
+    target = config_root / ("nova-graphics-retroarch.cfg" if nova_graphics else "retroarch-generated.cfg")
     temporary = target.with_suffix(".tmp")
     temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     temporary.replace(target)
@@ -1055,6 +1087,7 @@ def build_launch_command(
     runtime_config: Path | None = None,
     skip_emulator_boot: bool = True,
     log_path: Path | None = None,
+    shader_path: Path | None = None,
 ) -> list[str]:
     if emulator.custom_template:
         return build_command(emulator.custom_template, game_path)
@@ -1074,6 +1107,8 @@ def build_launch_command(
         "-L",
         str(emulator.core_path),
     ]
+    if shader_path is not None:
+        command.append("--set-shader=" + str(shader_path))
     if log_path is not None:
         command.extend(("--verbose", "--log-file", str(log_path)))
     command.append(str(game_path))
@@ -1231,6 +1266,9 @@ def _launch_game_locked(
 ) -> int:
     preparation_started = time.monotonic()
     pidfd = None
+    if graphics.enabled(settings):
+        settings = graphics.launch_settings(settings)
+        settings["_nova_graphics_game_id"] = graphics.save_identity(game_path)
     try:
         validate_ps1_media(game_path)
     except PS1MediaError as exc:
@@ -1252,6 +1290,11 @@ def _launch_game_locked(
         raise LaunchError(str(exc)) from exc
     if telemetry is not None:
         telemetry["memory_cards_protected"] = len(protected_cards)
+    if graphics.enabled(settings):
+        imported = graphics_cards.auto_import(data_root, game_path,
+                    unique=settings.get("_nova_graphics_import_unique") is True)
+        if telemetry is not None:
+            telemetry["nova_graphics_card_import"] = imported
     if (game_path.suffix.casefold() == ".m3u" and emulator.name == "retroarch"
             and emulator.core_path and "pcsx_rearmed" in emulator.core_path.name
             and not emulator.custom_template):
@@ -1269,12 +1312,16 @@ def _launch_game_locked(
                                  data_root / "saves" / "PCSX-ReARMed")
         except (OSError, PS1MediaError) as exc:
             raise LaunchError(str(exc)) from exc
+    shader_args = {}
+    if graphics.enabled(settings) and graphics.values(settings)["nova_graphics_sharpen"]:
+        shader_args["shader_path"] = graphics.stage_shader(Path.home())
     command = build_launch_command(
         emulator,
         game_path,
         runtime_config,
         skip_emulator_boot=bool(settings.get("skip_emulator_boot", True)),
         log_path=log_path,
+        **shader_args,
     )
     try:
         process = subprocess.Popen(command, start_new_session=True)
@@ -1427,6 +1474,17 @@ def _launch_lock(data_root: Path):
         os.close(descriptor)
 
 
+def import_graphics_card(root: Path, game: Path, plan: graphics_cards.CardImportPlan,
+                         *, unique: bool = True) -> dict[str, object]:
+    """Apply an explicitly confirmed menu transfer under the same game lock."""
+    try:
+        with _launch_lock(root):
+            return graphics_cards.apply(root, game, plan,
+                        replace_occupied=plan.status == "conflict", unique=unique)
+    except (OSError, ValueError, graphics_cards.CardImportError) as exc:
+        raise LaunchError(f"Memory-Card-Übernahme nicht möglich: {exc}") from exc
+
+
 def launch_game(
     emulator: EmulatorSpec,
     settings: Mapping[str, object],
@@ -1467,3 +1525,4 @@ def launch_game(
                             telemetry["quick_state_warning"] = str(exc)
     except (OSError, QuickStateError, PS1MediaError) as exc:
         raise LaunchError(f"Spielsitzung konnte nicht vorbereitet werden: {exc}") from exc
+

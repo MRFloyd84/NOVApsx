@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+*.so
+*.chd
+*.iso
+*.bin
+*.cue
+*.pbp
+*.img
+*.m3u
+*.srm
+*.state*
+runs/

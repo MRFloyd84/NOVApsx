@@ -36,3 +36,8 @@ Format/interface references used by the project:
 These references describe formats/interfaces; they are not additional binary
 components bundled with NovaPSX. This inventory does not claim a complete legal
 provenance audit of every historic development change.
+
+Optional NOVA Graphics uses separate, pinned upstream SwanStation and RetroArch
+builds. Source-only build tooling and provenance are documented in
+[graphics-lab/THIRD_PARTY.md](graphics-lab/THIRD_PARTY.md). No emulator binaries
+are distributed by the runtime release.

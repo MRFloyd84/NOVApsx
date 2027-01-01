@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import graphics, graphics_cards
 from .library_info_ui import LibraryInfoMixin, INFO_STATES
 from .update_ui import UpdateMixin
 from .game_intro import controller_identity, play_game_intro
@@ -33,6 +34,7 @@ from .launcher import (
     LaunchError,
     detect_emulator,
     launch_game,
+    import_graphics_card,
     novapsx_data_root,
     prepare_bios_check,
 )
@@ -96,7 +98,7 @@ CONTROLLER_MENU_COUNT = 7
 HOME_COUNT = 3
 HUB_COUNT = 8
 GAME_ROOM_COUNT = 12
-GAME_PROFILE_COUNT = 31
+GAME_PROFILE_COUNT = 32 + len(graphics.FIELDS)
 METADATA_COUNT = 8
 GAME_MEDIA_COUNT = 4
 NAVIGATION_AXES = {
@@ -877,6 +879,10 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             delta = dy or dx
             if delta:
                 self.room_selection = (self.room_selection + delta) % GAME_ROOM_COUNT
+        elif self.state == "nova_card_import":
+            delta = dy or dx
+            if delta:
+                self.card_import_selection = (self.card_import_selection + delta) % 2
         elif self.state == "game_profile":
             if dy:
                 self.profile_selection = (self.profile_selection + dy) % GAME_PROFILE_COUNT
@@ -981,8 +987,12 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self._open_game_room(self.recent_games[self.recent_selection])
         elif self.state == "gameroom":
             self._activate_game_room()
+        elif self.state == "nova_card_import":
+            self._confirm_nova_card_import()
         elif self.state == "game_profile":
-            if self.profile_selection == GAME_PROFILE_COUNT - 1:
+            if self.profile_selection == len(graphics.FIELDS):
+                self._open_nova_card_import()
+            elif self.profile_selection == GAME_PROFILE_COUNT - 1:
                 self.state = "gameroom"
             elif self.profile_selection == GAME_PROFILE_COUNT - 2:
                 self._open_controller_check("game_profile")
@@ -1867,7 +1877,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.state = self.room_return_state
 
     def _profile_values(self) -> tuple[tuple[str, tuple[Any, ...]], ...]:
-        return (
+        return tuple((key, choices) for key, _label, choices, _default in graphics.FIELDS) + (
+            ("nova_graphics_import_card", ()),
             ("backend", ("auto", "retroarch", "duckstation")),
             ("core", ("auto", "pcsx_rearmed_libretro.so", "swanstation_libretro.so", "mednafen_psx_hw_libretro.so")),
             ("internal_resolution", ("native", "2x", "3x", "4x")),
@@ -1904,16 +1915,85 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         if game is None or self.profile_selection >= len(self._profile_values()):
             return
         field, choices = self._profile_values()[self.profile_selection]
+        if not choices:  # explicit action, never a stored profile setting
+            return
         profile = self.catalog.record(game).setdefault("profile", {})
-        default = self.config.get("emulator", {}).get(field, choices[0])
-        current = profile.get(field, default)
+        default = graphics.DEFAULTS.get(field, self.config.get("emulator", {}).get(field, choices[0]))
+        current = graphics.values(profile)[field] if field in graphics.DEFAULTS else profile.get(field, default)
         try:
             index = choices.index(current)
         except ValueError:
             index = 0
         value = choices[(index + direction) % len(choices)]
         self.catalog.update_profile(game, field, value)
-        self.status = f"Spielprofil gespeichert: {field} = {value}"
+        if field == "nova_graphics_enabled" and value:
+            self.status = "NOVA Graphics aktiv: Memory Card wird bei Bedarf übernommen."
+        elif field == "nova_graphics_enabled":
+            self.status = "NOVA Graphics aus: bisheriger Emulator und Speicherstände."
+        else:
+            self.status = f"Spielprofil gespeichert: {field} = {value}"
+
+    def _open_nova_card_import(self) -> None:
+        game = self.room_game
+        if game is None:
+            return
+        try:
+            playlist_dir = self.catalog.path.parent / "playlists"
+            launch_path = ensure_runtime_playlist(game, self.games, playlist_dir)
+            collision_warning = playlist_legacy_warning(game, self.games, playlist_dir, launch_path)
+            if collision_warning:
+                raise PS1MediaError(collision_warning)
+            validate_ps1_media(launch_path)
+            root = novapsx_data_root(self.catalog.effective_settings(game, self.config["emulator"]))
+            unique = graphics_cards.unambiguous_game(launch_path, (item.path for item in self.games))
+            plan = graphics_cards.inspect(root, launch_path, unique=unique)
+            if plan.status == "identical":
+                self.status = "Beide Memory Cards enthalten bereits denselben Stand."
+                return
+            if plan.status not in {"ready", "conflict"}:
+                self.error = plan.detail or "Keine übertragbare Memory Card gefunden."
+                return
+            self.card_import_request = (root, launch_path, plan, unique)
+            self.card_import_selection = 1  # Cancel by default.
+            self.state = "nova_card_import"
+        except (OSError, ValueError, PS1MediaError) as exc:
+            self.error = str(exc)
+
+    def _confirm_nova_card_import(self) -> None:
+        if self.card_import_selection != 0:
+            self.card_import_request = None
+            self.state = "game_profile"
+            return
+        root, launch_path, plan, unique = self.card_import_request
+        self.card_import_request = None
+        self.state = "game_profile"
+        try:
+            result = import_graphics_card(root, launch_path, plan, unique=unique)
+            self.status = ("Memory Card übernommen. Alte NOVA-Karte gesichert."
+                           if result.get("backup") else "Memory Card übernommen. Original unverändert.")
+            self.error = ""
+        except LaunchError as exc:
+            self.error = str(exc)
+
+    def _draw_nova_card_import(self) -> None:
+        _root, _launch_path, plan, _unique = self.card_import_request
+        title = self.font_title.render(self._t("MEMORY CARD ÜBERNEHMEN"), True, BLUE_DARK)
+        self.screen.blit(title, (80, 46))
+        panel = self.pg.Rect(80, 123, 800, 545)
+        self._panel(panel)
+        lines = (
+            (self._t("Bisherige Karte"), plan.source.name if plan.source else ""),
+            (self._t("Belegte Blöcke (bisher)"), f"{plan.source_blocks} / 15"),
+            (self._t("Belegte Blöcke (NOVA Graphics)"), f"{plan.target_blocks} / 15"),
+        )
+        self._draw_info_rows(panel, lines, row_step=56, start_offset=22)
+        hint = "Vorhandene NOVA-Karte wird zuerst vollständig gesichert." if plan.target_sha else "Die bisherige Memory Card bleibt unverändert."
+        for y, line in ((357, hint), (391, "Keine Schnellspeicherstände werden übertragen.")):
+            text = self.font_small.render(self._ellipsize(self.font_small, self._t(line), 730), True, MUTED)
+            self.screen.blit(text, (panel.left + 30, y))
+        action = "NOVA-KARTE ERSETZEN" if plan.status == "conflict" else "ÜBERNEHMEN"
+        self._draw_option_rows(panel, ((action, "Original behalten"), ("ABBRECHEN", "")),
+                               self.card_import_selection, row_height=60, top_offset=325)
 
     def _adjust_game_metadata(self, direction: int) -> None:
         game = self.room_game
@@ -2229,6 +2309,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.catalog.record(library_game).get("metadata", {}),
         )
         try:
+            game_settings = graphics.launch_settings(game_settings)
             selected_emulator = detect_emulator(game_settings)
             bios_warning = prepare_bios_check(game_settings, selected_emulator.name)
         except LaunchError as exc:
@@ -2272,6 +2353,9 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                     )
                 game_settings["_initial_disc_path"] = str(game.path.resolve())
             validate_ps1_media(launch_path)
+            if graphics.enabled(game_settings):
+                game_settings["_nova_graphics_import_unique"] = graphics_cards.unambiguous_game(
+                    launch_path, (item.path for item in self.games))
         except (OSError, PS1MediaError) as exc:
             self.error = str(exc)
             return
@@ -2326,7 +2410,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.recent_games = self.catalog.recent(self.library_games or self.games)
             log_path = None
             if (self.config.get("library", {}).get("diagnostic_logs", False)
-                    or game_settings.get("hardware_test_mode", False)):
+                    or game_settings.get("hardware_test_mode", False)
+                    or graphics.enabled(game_settings)):
                 log_dir = self.catalog.path.parent / "logs"
                 log_dir.mkdir(parents=True, exist_ok=True)
                 log_path = log_dir / f"{game_key(library_game)}-latest.log"
@@ -2365,7 +2450,16 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
                                telemetry_path=telemetry_path)
             if log_path:
                 telemetry.update(parse_performance_log(log_path))
+                if graphics.enabled(game_settings):
+                    telemetry.update(graphics.log_diagnostics(log_path))
             self.status = f"Zurück von {game.title}"
+            card_import = telemetry.get("nova_graphics_card_import") or {}
+            if card_import.get("status") == "imported":
+                self.status = "Memory Card übernommen. Original unverändert."
+            elif card_import.get("status") == "conflict":
+                self.error = "NOVA-Memory Card enthält eigene Spielstände. Bei Bedarf im Spielprofil 'Memory Card übernehmen' wählen."
+            elif card_import.get("status") in {"ambiguous", "invalid", "blocked"}:
+                self.error = "Memory Card nicht automatisch übernommen: " + str(card_import.get("detail", ""))
             if code:
                 self.error = f"Emulator wurde mit Fehlercode {code} beendet."
             if telemetry.get("quick_state_warning"):
@@ -2492,6 +2586,11 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         if self.state == "manual":
             self.state = "game_media"
             self.manual_surface = None
+            self.error = ""
+            return True
+        if self.state == "nova_card_import":
+            self.card_import_request = None
+            self.state = "game_profile"
             self.error = ""
             return True
         if self.state in {"game_profile", "game_metadata", "game_discs", "game_media"}:
@@ -2623,6 +2722,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self._draw_recent(width, height)
         elif self.state == "gameroom":
             self._draw_game_room(width, height)
+        elif self.state == "nova_card_import":
+            self._draw_nova_card_import()
         elif self.state == "game_profile":
             self._draw_game_profile(width, height)
         elif self.state == "game_metadata":
@@ -3060,7 +3161,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         actions = (
             ("SPIELEN", "Startart wählen"),
             ("FORTSETZEN", "Sitzung laden oder Memory Card verwenden"),
-            ("SPIELPROFIL", "Core, Grafik, Latenz und Lautstärke"),
+            ("SPIELPROFIL", "NOVA Graphics: EIN" if graphics.enabled(record.get("profile", {}))
+             and not record.get("safe_mode") else "Core, Grafik, Latenz und Lautstärke"),
             ("DISCS", f"{len(self.room_discs)} erkannt"),
             ("SPIELSTÄNDE", "Memory Card öffnen"),
             ("MEDIEN", "Handbuch und Screenshots"),
@@ -3141,7 +3243,8 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         self._panel(panel)
         profile = self.catalog.record(game).get("profile", {})
         base = self.config.get("emulator", {})
-        labels = (
+        labels = tuple((label, key) for key, label, _choices, _default in graphics.FIELDS) + (
+            ("MEMORY CARD ÜBERNEHMEN", "nova_graphics_import_card"),
             ("EMULATOR / CORE", "backend"),
             ("RETROARCH-CORE", "core"),
             ("INTERNE AUFLÖSUNG", "internal_resolution"),
@@ -3187,9 +3290,14 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
         }
         values: list[tuple[str, str]] = []
         for label, key in labels:
-            value = profile.get(key, base.get(key, True if key == "quick_save_enabled" else None))
-            if isinstance(value, bool):
+            value = (graphics.values(profile)[key] if key in graphics.DEFAULTS else
+                     profile.get(key, base.get(key, True if key == "quick_save_enabled" else None)))
+            if key == "nova_graphics_import_card":
+                rendered = "X: PRÜFEN"
+            elif isinstance(value, bool):
                 rendered = "EIN" if value else "AUS"
+            elif key == "nova_graphics_filter":
+                rendered = "BILINEAR" if value == "BilinearBinAlpha" else "NEAREST"
             elif key == "game_volume":
                 rendered = f"{value} %"
             elif key == "audio_latency_ms":
@@ -3203,7 +3311,7 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             values.append((label, rendered))
         values.append(("MEHRSPIELER-CHECK", "Bestätigen: Startzuordnung prüfen"))
         values.append(("ZURÜCK", ""))
-        visible_rows = 16
+        visible_rows = 15
         start = max(0, min(self.profile_selection - 7, len(values) - visible_rows))
         visible = tuple(values[start : start + visible_rows])
         self._draw_option_rows(
@@ -3214,8 +3322,16 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             top_offset=3,
         )
         if self.catalog.record(game).get("safe_mode"):
-            warning = self.font_small.render(self._t("SAFE MODE überschreibt riskante Profilwerte bis er im Game Room deaktiviert wird."), True, RED)
-            self.screen.blit(warning, warning.get_rect(center=(panel.centerx, panel.bottom - 20)))
+            hint = "SAFE MODE: NOVA Graphics und riskante Profilwerte sind deaktiviert."
+            color = RED
+        elif graphics.enabled(profile):
+            hint = "NOVA Graphics: Memory Card übernehmen; Schnellspeicherstände bleiben getrennt."
+            color = BLUE_DARK
+        else:
+            hint = "NOVA Graphics ist aus; die bisherigen Spieleinstellungen gelten."
+            color = MUTED
+        warning = self.font_small.render(self._ellipsize(self.font_small, self._t(hint), panel.width - 30), True, color)
+        self.screen.blit(warning, warning.get_rect(center=(panel.centerx, panel.bottom - 20)))
 
     def _draw_game_metadata(self, width: int, height: int) -> None:
         game = self.room_game
@@ -4039,3 +4155,4 @@ class NovaPSXApp(SystemSetupMixin, LibraryInfoMixin, UpdateMixin, MaintenanceMix
             self.pg.draw.rect(self.screen, PANEL, right_bg, border_radius=5)
             self.pg.draw.rect(self.screen, GRID, right_bg, 1, border_radius=5)
             self.screen.blit(right, (right_bg.left + 10, right_bg.top + 4))
+

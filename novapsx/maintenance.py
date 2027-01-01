@@ -12,7 +12,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from pathlib import Path
 
-from . import __version__
+from . import __version__, graphics
 from .catalog import game_key
 from .health import read_system_health
 from .launcher import detect_emulator, LaunchError
@@ -21,11 +21,11 @@ from .storage import atomic_write
 STATUSES = ("AUTO", "UNGETESTET", "FUNKTIONIERT", "AUFFÄLLIG", "NICHT SPIELBAR")
 ISSUES = ("KEINE", "BILD", "TON", "CONTROLLER", "SPEICHERN", "ABSTURZ", "SONSTIGES")
 PRESETS = {
-    "ORIGINALGETREU": dict(internal_resolution="native", widescreen=False, video_smooth=False,
+    "ORIGINALGETREU": dict(nova_graphics_enabled=False, internal_resolution="native", widescreen=False, video_smooth=False,
                           video_vsync=True, low_latency=False, runahead_frames=0, frameskip=0, shader="none"),
-    "NIEDRIGE LATENZ": dict(internal_resolution="native", widescreen=False, video_smooth=False,
+    "NIEDRIGE LATENZ": dict(nova_graphics_enabled=False, internal_resolution="native", widescreen=False, video_smooth=False,
                             video_vsync=True, low_latency=True, runahead_frames=0, frameskip=0, shader="none"),
-    "GRAFIK 2X": dict(internal_resolution="2x", widescreen=False, video_smooth=False,
+    "GRAFIK 2X": dict(nova_graphics_enabled=False, internal_resolution="2x", widescreen=False, video_smooth=False,
                      video_vsync=True, low_latency=False, runahead_frames=0, frameskip=0, shader="none"),
 }
 PROFILE_KEYS = ("internal_resolution", "widescreen", "video_smooth", "video_vsync",
@@ -66,6 +66,8 @@ def save_compatibility(catalog, game, *, status=None, issue=None, note=None, pre
 def session_settings(emulator, settings):
     result = {key: settings[key] for key in PROFILE_KEYS
               if key in settings and isinstance(settings[key], (str, bool, int, float))}
+    if graphics.enabled(settings):
+        result.update(graphics.values(settings))
     result["backend"] = emulator.name
     core = getattr(emulator, "core_path", None)
     result["core"] = Path(core).name if isinstance(core, (str, Path)) else None
@@ -248,3 +250,4 @@ def export_snapshot(data_root, snapshot):
     target.parent.mkdir(parents=True, exist_ok=True)
     atomic_write(target, (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode())
     return target
+

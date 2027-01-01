@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from .storage import atomic_write, atomic_copy
+from . import graphics
 from .games import Game
 from .metadata import batocera_metadata
 from .ps1 import normalize_controller_type
@@ -376,8 +377,14 @@ class NovaCatalog:
                 result["controller_type_p1"] = normalize_controller_type(
                     profile["controller_type"]
                 )
+        # Nova Graphics is opt-in per game only; never inherit a global switch.
+        if isinstance(profile, dict) and graphics.enabled(profile):
+            result.update(graphics.values(profile))
+        else:
+            result.pop("nova_graphics_enabled", None)
         if bool(record.get("safe_mode", False)):
             result.update(
+                nova_graphics_enabled=False,
                 backend="auto",
                 core="auto",
                 video_smooth=False,
@@ -443,13 +450,15 @@ def parse_performance_log(path: Path) -> dict[str, Any]:
             text = stream.read(2_000_000).decode("utf-8", errors="replace")
     except OSError:
         return result
+    measurement_text = "\n".join(line for line in text.splitlines()
+                                 if not re.search(r"\[Core\].*Geometry:|SET_SYSTEM_AV_INFO", line, re.I))
     patterns = {
         "fps": (r"(?:average\s+)?fps\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)", float),
         "frame_ms": (r"frame(?:time|\s+time)\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)\s*ms", float),
         "dropped_frames": (r"dropped\s+frames?\s*[:=]\s*([0-9]+)", int),
     }
     for key, (pattern, converter) in patterns.items():
-        matches = re.findall(pattern, text, re.I)
+        matches = re.findall(pattern, measurement_text, re.I)
         if matches:
             result[key] = converter(matches[-1])
     audio_errors = re.findall(
@@ -459,3 +468,4 @@ def parse_performance_log(path: Path) -> dict[str, Any]:
     )
     result["audio_error_count"] = len(audio_errors)
     return result
+

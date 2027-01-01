@@ -2,7 +2,7 @@
 
 NovaPSX is a dedicated PlayStation 1 console shell, primarily for Raspberry Pi 5 with 4 GB RAM and a controller-operated television interface.
 
-**Version 0.22.2 — public source preview, not a certified 1.0 release candidate.** No other console systems are supported or planned.
+**Version 0.24.1 — public source preview, not a certified 1.0 release candidate.** No other console systems are supported or planned.
 
 ## Public distribution
 
@@ -111,3 +111,14 @@ Independent optional Nova video before launches, including resume. Cross/X skips
 it; Menu graphics → Game start intro toggles it. Boot intro and menu logo remain
 separate. See [game start intro](docs/GAME_START_INTRO.md) for media installation,
 failure handling and hardware checks.
+
+
+## Optional NOVA Graphics per game (0.24.1)
+
+In the Game Room, open Game Profile and enable **NOVA GRAPHICS** only for
+chosen games. The tested Lab runtime is reused; HDMI output, internal
+resolution, PGXP, True Color, texture filtering and NOVA Sharp can be changed
+individually. Old profiles are opt-out by default, Safe Mode bypasses it,
+and save files remain in a separate namespace. Existing matching PCSX-ReARMed
+memory cards can be imported safely, with backup and confirmation for occupied targets. See [NOVA_GRAPHICS.md](docs/NOVA_GRAPHICS.md)
+for installation, limitations and the hardware test procedure.
